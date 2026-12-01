@@ -245,7 +245,15 @@ llvm_msvc_tools(name = "llvm_msvc_tools")
 
 xwin_sysroot = use_repo_rule("//bazel/toolchains/msvc:sysroot.bzl", "xwin_sysroot_repository")
 
-xwin_sysroot(name = "xwin_sysroot")
+# Both splats pin the SDK: xwin's default is whatever the manifest's newest
+# release is, and Microsoft advances that payload over time. The current default
+# (Win11SDK_10.0.26100) makes xwin 0.6.5 fail with "unable to find x86_64
+# headers", and the newest arm64 MSIs reference no cab files
+# (Jake-Shadle/xwin#126). 10.0.22621 is the last release both splats build.
+xwin_sysroot(
+    name = "xwin_sysroot",
+    sdk_version = "10.0.22621",
+)
 
 xwin_sysroot(
     name = "xwin_sysroot_arm64",
