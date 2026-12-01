@@ -141,10 +141,12 @@ pub async fn iso_start(kind: Option<IsoBackendKind>, lower: String, merged: Stri
 	let resolved = kind.map_or_else(BackendKind::native, from_napi_kind);
 	let lower_path = std::path::PathBuf::from(lower);
 	let merged_path = std::path::PathBuf::from(merged);
-	tokio::task::spawn_blocking(move || ngode_iso::backend(resolved).start(&lower_path, &merged_path))
-		.await
-		.map_err(|err| Error::from_reason(format!("iso_start join: {err}")))?
-		.map_err(to_napi_error)
+	tokio::task::spawn_blocking(move || {
+		ngode_iso::backend(resolved).start(&lower_path, &merged_path)
+	})
+	.await
+	.map_err(|err| Error::from_reason(format!("iso_start join: {err}")))?
+	.map_err(to_napi_error)
 }
 
 /// Tear down a previously started backend at `merged`.

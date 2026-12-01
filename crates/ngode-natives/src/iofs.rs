@@ -90,7 +90,9 @@ pub(crate) fn absolute_search_path(path: &str) -> Result<PathBuf> {
 /// keep their URL spelling.
 pub(crate) fn canonical_search_path(fs: &BlockingFs, path: PathBuf) -> PathBuf {
 	match fs.canonicalize(&path) {
-		Ok(canonical) if ngode_vfs::url_scheme(&canonical) == ngode_vfs::url_scheme(&path) => canonical,
+		Ok(canonical) if ngode_vfs::url_scheme(&canonical) == ngode_vfs::url_scheme(&path) => {
+			canonical
+		},
 		_ => path,
 	}
 }

@@ -68,7 +68,9 @@ fn build_applefm_bridge() {
 	for file in ["build-bridge.sh", "bridge.swift"] {
 		println!("cargo:rerun-if-changed={}", sources.join(file).display());
 	}
-	for variable in ["NGODEAI_APPLEFM_SWIFTC", "NGODEAI_APPLEFM_MODULE_CACHE", "SDKROOT", "DEVELOPER_DIR"] {
+	for variable in
+		["NGODEAI_APPLEFM_SWIFTC", "NGODEAI_APPLEFM_MODULE_CACHE", "SDKROOT", "DEVELOPER_DIR"]
+	{
 		println!("cargo:rerun-if-env-changed={variable}");
 	}
 	// SDK installs and upgrades change which toolchain is detected. Watch files,

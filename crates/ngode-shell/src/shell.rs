@@ -889,9 +889,9 @@ async fn create_session_for_run(
 	}
 
 	// Opt-in `git` layers (see `crate::git`): PI_SMART_GIT makes `git worktree
-	// add` a copy-on-write clone through ngode-vcs; PI_GIT_GUARD refuses commands
-	// that discard or move work in a shared checkout. Anything a layer does not
-	// take reaches the binary unchanged.
+	// add` a copy-on-write clone through ngode-vcs; PI_GIT_GUARD refuses
+	// commands that discard or move work in a shared checkout. Anything a
+	// layer does not take reaches the binary unchanged.
 	if let Some(git) = git_builtin(GitLayers {
 		smart_worktree: env_flag(config, "PI_SMART_GIT"),
 		guard:          env_flag(config, "PI_GIT_GUARD"),
@@ -5700,9 +5700,10 @@ mod tests {
 	/// trace attribute (`-t`).
 	#[tokio::test(flavor = "multi_thread")]
 	async fn declare_readonly_listing_does_not_require_trace() {
-		let (result, output) =
-			execute_captured("readonly NGODEAI_DECLARE_RO=1; declare -r | grep -c NGODEAI_DECLARE_RO".into())
-				.await;
+		let (result, output) = execute_captured(
+			"readonly NGODEAI_DECLARE_RO=1; declare -r | grep -c NGODEAI_DECLARE_RO".into(),
+		)
+		.await;
 		assert_eq!(result.exit_code, Some(0), "{output}");
 		assert_eq!(output.trim(), "1");
 	}
@@ -6030,10 +6031,10 @@ mod tests {
 
 	/// Truth-table coverage for `brush_core::commands::child_session_action`.
 	///
-	/// Lives in `ngode-natives` because the brush-core crate is excluded from the
-	/// workspace (vendored upstream) and cannot be tested standalone — its tokio
-	/// dependency only resolves the `net` feature via feature-unification with
-	/// other workspace members.
+	/// Lives in `ngode-natives` because the brush-core crate is excluded from
+	/// the workspace (vendored upstream) and cannot be tested standalone —
+	/// its tokio dependency only resolves the `net` feature via
+	/// feature-unification with other workspace members.
 	mod child_session_action {
 		use brush_core::commands::{ChildSessionAction, child_session_action};
 
@@ -6748,11 +6749,12 @@ replace = [{ pattern = "^.+$", replacement = "PWD" }]
 
 	/// Regression: a `&&` / `;` chain whose later pipeline stage is a compound
 	/// command (`while … done`) must execute instead of failing with
-	/// "ngode-natives:command: syntax error at end of input". The segmented chain
-	/// runner rebuilt each segment via the brush AST `Display` impl, but only
-	/// validated the *first* pipeline stage — so a compound later stage was
-	/// reconstructed without its terminator and re-run as invalid shell. Such a
-	/// command now bails out of segmentation and runs whole via the single path.
+	/// "ngode-natives:command: syntax error at end of input". The segmented
+	/// chain runner rebuilt each segment via the brush AST `Display` impl,
+	/// but only validated the *first* pipeline stage — so a compound later
+	/// stage was reconstructed without its terminator and re-run as invalid
+	/// shell. Such a command now bails out of segmentation and runs whole via
+	/// the single path.
 	#[cfg(unix)]
 	#[tokio::test(flavor = "multi_thread")]
 	async fn compound_stage_in_chain_runs_via_single_path() {
@@ -7307,9 +7309,10 @@ replace = [{ pattern = "^.+$", replacement = "PWD" }]
 	/// Regression for the `suspended (tty input)` bug: an **interactive child
 	/// inside a pipeline** (`zsh -i ... | awk`) used to stay in the host
 	/// session, open `/dev/tty`, `tcsetpgrp` itself to the foreground, and
-	/// leave the embedded host (NGODEAI) stopped on its next tty read. The earlier
-	/// embedded-host fix carved pipelines out of `detach_session` because a
-	/// later stage that `setpgid`-joined a detached leader failed with EPERM.
+	/// leave the embedded host (NGODEAI) stopped on its next tty read. The
+	/// earlier embedded-host fix carved pipelines out of `detach_session`
+	/// because a later stage that `setpgid`-joined a detached leader failed
+	/// with EPERM.
 	///
 	/// This test boots a real embedded `BrushShell` and runs a two-stage
 	/// pipeline whose first stage prints its PID then sleeps (forwarded to us

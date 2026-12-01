@@ -31,9 +31,9 @@ use napi::{
 	threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode, UnknownReturnValue},
 };
 use napi_derive::napi;
-use parking_lot::{Condvar, Mutex};
 use ngode_builtins::CompiledMatcher;
 use ngode_vfs::{BlockingFs, File};
+use parking_lot::{Condvar, Mutex};
 use smallvec::SmallVec;
 
 use crate::{glob_util, iofs, shell::vfs::ShellFilesystem, task};
@@ -41,8 +41,9 @@ use crate::{glob_util, iofs, shell::vfs::ShellFilesystem, task};
 const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
 /// PCRE2 JIT toggle read once from the process environment; see
 /// [`ngode_builtins::pcre2_jit_enabled`] for the `NGODEAI_PCRE2_JIT` values.
-static PCRE2_JIT_ENABLED: LazyLock<bool> =
-	LazyLock::new(|| ngode_builtins::pcre2_jit_enabled(std::env::var("NGODEAI_PCRE2_JIT").ok().as_deref()));
+static PCRE2_JIT_ENABLED: LazyLock<bool> = LazyLock::new(|| {
+	ngode_builtins::pcre2_jit_enabled(std::env::var("NGODEAI_PCRE2_JIT").ok().as_deref())
+});
 
 /// Upper bound on entries per streamed `onMatches` batch; a file with more
 /// content matches streams several batches while it is still being searched.
@@ -2040,7 +2041,9 @@ fn run_streaming_grep<M: Matcher + Sync>(
 				state.files_searched.load(Ordering::Relaxed),
 			))
 		},
-		Some(stop) if stop <= ORDERED_STREAMING_STOP_MAX_COUNT || ngode_walker::walk_workers() <= 1 => {
+		Some(stop)
+			if stop <= ORDERED_STREAMING_STOP_MAX_COUNT || ngode_walker::walk_workers() <= 1 =>
+		{
 			run_sequential_grep(
 				fs,
 				search_path,

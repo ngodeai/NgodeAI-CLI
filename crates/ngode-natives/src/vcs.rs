@@ -444,7 +444,10 @@ impl TryFrom<VcsHunkSelection> for core::HunkSelection {
 /// either way, but its rejection bypasses [`rich_error`]; catching here
 /// preserves the structured `VcsError` contract (name/code/stderr) for every
 /// failure mode.
-fn catch_panic<T>(tag: &'static str, f: impl FnOnce() -> ngode_vcs::Result<T>) -> ngode_vcs::Result<T> {
+fn catch_panic<T>(
+	tag: &'static str,
+	f: impl FnOnce() -> ngode_vcs::Result<T>,
+) -> ngode_vcs::Result<T> {
 	// AssertUnwindSafe: the captured repo handles are read-mostly caches; an
 	// abandoned operation cannot leave them logically corrupt.
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {

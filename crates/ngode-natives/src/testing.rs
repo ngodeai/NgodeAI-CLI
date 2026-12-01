@@ -216,7 +216,9 @@ impl FileSystem for MemFs {
 		}
 		let entries: Vec<_> = nodes
 			.iter()
-			.filter(|(child, _)| child.as_path() != path && ngode_vfs::parent_path(child) == Some(path))
+			.filter(|(child, _)| {
+				child.as_path() != path && ngode_vfs::parent_path(child) == Some(path)
+			})
 			.map(|(child, node)| {
 				let kind = match node {
 					MemNode::Dir => FileKind::Dir,

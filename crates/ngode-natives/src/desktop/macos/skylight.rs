@@ -530,11 +530,12 @@ fn monitor_settled(baseline: MonitorProgress) -> bool {
 /// Whether the user picked something since takeover began: a click or a
 /// shortcut the monitor classified as a choice. With Input Monitoring the
 /// monitor sees every key and press, and its count is complete once it has
-/// caught up with all `WindowServer` counted (`settled`), whichever of ngodeai's
-/// own presses are still on their way; until then the user may have chosen.
-/// Without it the tap sees nothing, which leaves the HID press counters net
-/// of ngodeai's own presses (`counters_show_press`); keys are then known only to
-/// `WindowServer`, which refuses the hand-back for those after its timestamp.
+/// caught up with all `WindowServer` counted (`settled`), whichever of
+/// ngodeai's own presses are still on their way; until then the user may have
+/// chosen. Without it the tap sees nothing, which leaves the HID press counters
+/// net of ngodeai's own presses (`counters_show_press`); keys are then known
+/// only to `WindowServer`, which refuses the hand-back for those after its
+/// timestamp.
 fn takeover_user_chose(
 	monitor_sees_input: bool,
 	settled: impl FnOnce() -> bool,
@@ -551,8 +552,8 @@ fn takeover_user_chose(
 /// Pointer presses ngodeai posted to the HID event tap ([`note_hid_post`]).
 static OWN_POINTER_PRESSES: AtomicU32 = AtomicU32::new(0);
 
-/// Counts `event_type` as ngodeai's own pointer press when it is one; called just
-/// before the event is posted to the HID event tap, so a reader never sees
+/// Counts `event_type` as ngodeai's own pointer press when it is one; called
+/// just before the event is posted to the HID event tap, so a reader never sees
 /// the HID counter move ahead of this count.
 pub(super) fn note_hid_post(event_type: CGEventType) {
 	if control::is_pointer_press(event_type as u32) {
@@ -560,9 +561,9 @@ pub(super) fn note_hid_post(event_type: CGEventType) {
 	}
 }
 
-/// The HID pointer-press counters next to ngodeai's own presses posted to the HID
-/// event tap, so a baseline taken before ngodeai's own clicks still tells the
-/// user's presses apart from them.
+/// The HID pointer-press counters next to ngodeai's own presses posted to the
+/// HID event tap, so a baseline taken before ngodeai's own clicks still tells
+/// the user's presses apart from them.
 #[derive(Clone, Copy, Debug)]
 struct PointerPresses {
 	hid: [u32; 3],

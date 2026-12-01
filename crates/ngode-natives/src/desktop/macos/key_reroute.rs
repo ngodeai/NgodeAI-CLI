@@ -679,7 +679,8 @@ unsafe extern "C" fn route_key(_proxy: Ref, kind: u32, event: Ref, user: Ref) ->
 }
 
 /// Whether a key event was typed on a keyboard: no process posted it, and it
-/// does not carry ngodeai's [`SYNTHETIC_EVENT_TAG`], as in the escape-key watch.
+/// does not carry ngodeai's [`SYNTHETIC_EVENT_TAG`], as in the escape-key
+/// watch.
 const fn typed_by_user(source_pid: i64, source_user_data: i64) -> bool {
 	source_pid == 0 && source_user_data != SYNTHETIC_EVENT_TAG
 }

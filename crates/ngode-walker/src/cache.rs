@@ -9,8 +9,8 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use parking_lot::Mutex;
 use ngode_vfs::BlockingFs;
+use parking_lot::Mutex;
 use rayon::{ThreadPool, prelude::*};
 
 use crate::{CollectedEntries, CollectedEntry, FileType, WalkError, WalkOptions};

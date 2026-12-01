@@ -1,6 +1,6 @@
 //! macOS privacy permissions. TCC charges each grant to the responsible
-//! process: the app that launched ngodeai (a terminal or IDE), or ngodeai itself when
-//! no app did.
+//! process: the app that launched ngodeai (a terminal or IDE), or ngodeai
+//! itself when no app did.
 
 use std::{
 	ffi::{CStr, OsStr},
@@ -51,8 +51,8 @@ pub(super) fn screen_recording_pane() -> &'static str {
 pub(super) fn denied(pane: &str) -> DesktopError {
 	let message = match responsible_app(RESPONSIBLE_PID) {
 		Some(app) => format!(
-			"macOS {pane} permission is not granted to {app}, which macOS holds responsible for ngodeai; \
-			 enable {app} in System Settings > Privacy & Security > {pane}"
+			"macOS {pane} permission is not granted to {app}, which macOS holds responsible for \
+			 ngodeai; enable {app} in System Settings > Privacy & Security > {pane}"
 		),
 		None => format!(
 			"macOS {pane} permission is not granted to the app that launched ngodeai; enable that \

@@ -1,8 +1,8 @@
 //! N-API wrappers and streaming support for jsdiff-compatible diff primitives.
 //!
 //! The Myers, line, word, and structured-patch implementation lives in
-//! `ngode-diff`. This module preserves JavaScript's UTF-16 code units at the N-API
-//! boundary and owns the incremental [`DiffStream`] state.
+//! `ngode-diff`. This module preserves JavaScript's UTF-16 code units at the
+//! N-API boundary and owns the incremental [`DiffStream`] state.
 //!
 //! # Example
 //! ```ignore

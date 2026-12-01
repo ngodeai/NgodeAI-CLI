@@ -2,9 +2,9 @@
 //!
 //! `AppKit`'s shared spell checker must keep a stable thread identity, so
 //! every caller in the process (the `apple` engine here, typo detection and
-//! autocorrect in `ngode_natives::spelling`) submits work to this lazily spawned,
-//! dedicated thread. Ranges are UTF-16 offsets, the unit both `NSString` and
-//! JavaScript strings index by.
+//! autocorrect in `ngode_natives::spelling`) submits work to this lazily
+//! spawned, dedicated thread. Ranges are UTF-16 offsets, the unit both
+//! `NSString` and JavaScript strings index by.
 //!
 //! `NSSpellChecker` talks to the spelling service over XPC and needs no
 //! `NSApplication`. Never initialize one here (`NSApplicationLoad`,

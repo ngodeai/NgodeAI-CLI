@@ -20,8 +20,8 @@ use napi::{
 	threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode, UnknownReturnValue},
 };
 use napi_derive::napi;
-use parking_lot::Mutex;
 use ngode_shell::output_decode::OutputDecoder;
+use parking_lot::Mutex;
 use portable_pty::{CommandBuilder, ExitStatus, PtySize, native_pty_system};
 
 use crate::{
