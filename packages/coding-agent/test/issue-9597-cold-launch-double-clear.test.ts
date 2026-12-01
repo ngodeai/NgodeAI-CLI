@@ -145,6 +145,9 @@ describe("issue #9597 — cold-launch welcome duplication", () => {
 		const { resets, scrollBuffer, welcomeRows } = await coldLaunch(true);
 		expect(resets).toBe(1);
 		expect(scrollBuffer).toContain("resume marker answer");
-		expect(welcomeRows).toBe(1);
+		// The replayed transcript is the first real output, so the welcome header
+		// retires before it can be committed — no logo above the resumed chat, and
+		// certainly not the stale prepaint frame issue #9597 was about.
+		expect(welcomeRows).toBe(0);
 	});
 });

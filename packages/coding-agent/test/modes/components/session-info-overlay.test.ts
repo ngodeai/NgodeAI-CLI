@@ -98,8 +98,8 @@ describe("SessionInfoOverlay", () => {
 		expect(text).toContain("Session Info");
 		expect(text).toContain("File: /tmp/session.jsonl");
 		expect(lines.map(line => visibleWidth(line))).toEqual(Array(lines.length).fill(48));
-		expect(plain[0]).toContain(uiTheme.boxRound.topLeft);
-		expect(plain.at(-1)).toContain(uiTheme.boxRound.bottomLeft);
+		expect(plain[0]).toContain(uiTheme.boxBrand.topLeft);
+		expect(plain.at(-1)).toContain(uiTheme.boxBrand.bottomLeft);
 		expect(lines).toHaveLength(7);
 	});
 
@@ -130,8 +130,8 @@ describe("SessionInfoOverlay", () => {
 		const plain = lines.map(line => line.replace(/\x1b\[[0-9;]*m/g, ""));
 
 		expect(lines.length).toBeLessThanOrEqual(8);
-		expect(plain[0]).toContain(uiTheme.boxRound.topLeft);
-		expect(plain.at(-1)).toContain(uiTheme.boxRound.bottomLeft);
+		expect(plain[0]).toContain(uiTheme.boxBrand.topLeft);
+		expect(plain.at(-1)).toContain(uiTheme.boxBrand.bottomLeft);
 	});
 
 	it("scrolls long details and closes on the configured cancel key", () => {

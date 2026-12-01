@@ -7043,13 +7043,16 @@ replace = [{ pattern = "^.+$", replacement = "PWD" }]
 	async fn cancellation_keeps_output_open_for_a_term_trap_that_writes() {
 		let _guard = shell_test_lock().lock().await;
 		let root = tempfile::tempdir().expect("cleanup directory");
-		// The trap writes once the readers' old 500 ms cancel would have closed
-		// them, and finishes well inside the 1 s TERM grace even when a loaded
-		// runner is slow to start `sleep`.
+		// The trap writes only after the test opens `gate` below, which lands
+		// past the readers' old 500 ms cancel and inside the 1 s TERM
+		// grace. The trap polls with a shell builtin instead of spawning
+		// `sleep`: a spawned child on a loaded CI runner can consume the
+		// whole grace on its own, which made this test measure the runner
+		// rather than the grace.
 		fs::write(
 			root.path().join("cleanup.sh"),
-			"trap 'sleep 0.55; echo flushing; printf cleaned > cleaned; exit 0' TERM\n: > \
-			 ready\nwhile :; do :; done\n",
+			"trap 'while [ ! -f gate ]; do :; done; echo flushing; printf cleaned > cleaned; exit 0' \
+			 TERM\n: > ready\nwhile :; do :; done\n",
 		)
 		.expect("cleanup script");
 		let shell = Shell::new(None);
@@ -7077,6 +7080,10 @@ replace = [{ pattern = "^.+$", replacement = "PWD" }]
 		.await
 		.expect("child ready");
 		abort.abort(AbortReason::Signal);
+		// Past the old 500 ms reader cancel, with the same ~450 ms of slack the
+		// fixed `sleep 0.55` used to leave inside the 1 s grace.
+		time::sleep(Duration::from_millis(550)).await;
+		fs::write(root.path().join("gate"), "").expect("open the trap gate");
 		let result = time::timeout(Duration::from_secs(5), task)
 			.await
 			.expect("cancel finished")

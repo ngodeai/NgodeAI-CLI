@@ -357,7 +357,7 @@ describe("Context usage consolidation", () => {
 		// session's own resolution of it, not the raw model field.
 		expect(meter.contextWindow).toBe(100_000);
 		expect(meter.percent).not.toBeNull();
-		expect(meter.percent!).toBeCloseTo((used! / mockModel.contextWindow) * 100, 6);
+		expect(meter.percent!).toBeCloseTo((used! / mockModel.contextWindow!) * 100, 6);
 
 		await tempDir.remove();
 	});

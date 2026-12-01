@@ -44,7 +44,7 @@ import { cfgUpdateChannel } from "../modes/settings";
 
 const PACKAGE = "@ngodeai/coding-agent";
 const HOMEBREW_FORMULA = "ngodeai/tap/ngodeai";
-const MISE_TOOL = "github:ngodeai/NgodeAI";
+const MISE_TOOL = "github:ngodeai/NgodeAI-CLI";
 const NIX_STORE_DIR = "/nix/store";
 const RELEASE_METADATA_TIMEOUT_MS = 30_000;
 const BINARY_DOWNLOAD_TIMEOUT_MS = 15 * 60_000;

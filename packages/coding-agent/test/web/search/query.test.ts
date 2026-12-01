@@ -176,7 +176,7 @@ describe("formatScraperQuery", () => {
 	it("demotes path-carrying site: and inurl: to plain terms, keeping bare-domain site:", () => {
 		expect(
 			formatScraperQuery("site:github.com/ngodeai/NgodeAI-CLI inurl:releases site:github.com 17.1.1 release"),
-		).toBe("17.1.1 release github.com/ngodeai/NgodeAI-CLI releases site:github.com");
+		).toBe("17.1.1 release github.com/ngodeai/ngodeai-cli releases site:github.com");
 	});
 
 	it("demotes every site in an OR-groupable multi-site query when all carry paths", () => {

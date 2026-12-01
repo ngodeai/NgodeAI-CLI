@@ -5,7 +5,7 @@ import * as path from "node:path";
 import { PluginManager } from "@ngodeai/coding-agent/extensibility/plugins/manager";
 import { MarketplaceManager } from "@ngodeai/coding-agent/extensibility/plugins/marketplace/manager";
 import * as piUtils from "@ngodeai/utils";
-import { removeWithRetries } from "@ngodeai/utils";
+import { PLUGINS_LOCKFILE_NAME, removeWithRetries } from "@ngodeai/utils";
 
 /** POSIX mode bits of a file; meaningless on Windows, where the tests are skipped. */
 async function modeOf(file: string): Promise<number> {
@@ -20,7 +20,7 @@ describe("plugin runtime lockfile permissions", () => {
 	beforeEach(async () => {
 		tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "ngode-plugin-lock-"));
 		pluginsDir = path.join(tmpRoot, "plugins");
-		lockfile = path.join(pluginsDir, "ngode-plugins.lock.json");
+		lockfile = path.join(pluginsDir, PLUGINS_LOCKFILE_NAME);
 
 		spyOn(piUtils, "getPluginsDir").mockReturnValue(pluginsDir);
 		spyOn(piUtils, "getPluginsLockfile").mockReturnValue(lockfile);

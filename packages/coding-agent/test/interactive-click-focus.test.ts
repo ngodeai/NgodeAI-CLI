@@ -16,7 +16,7 @@ import { EventBus } from "@ngodeai/coding-agent/utils/event-bus";
 import { TempDir } from "@ngodeai/utils";
 import { VirtualTerminal } from "../../tui/test/virtual-terminal";
 
-import { cfgTuiMouse } from "@ngodeai/coding-agent/modes/settings";
+import { cfgTuiFullscreen, cfgTuiMouse } from "@ngodeai/coding-agent/modes/settings";
 
 function plainRows(rows: readonly string[]): string[] {
 	return rows.map(row => Bun.stripANSI(row).trimEnd());
@@ -52,6 +52,11 @@ describe("inline click-to-focus geometry", () => {
 		eventBus = new EventBus();
 		const composer = new Composer({ terminal: term });
 		mode = new InteractiveMode(session, "test", undefined, () => {}, undefined, undefined, eventBus, composer);
+		// These cases cover the inline (normal-buffer) geometry: click rows are
+		// indexed against the mutable viewport and the pinned HUD paints above
+		// the editor. A fullscreen session has no mutable viewport, so pin the
+		// setting off instead of inheriting the fullscreen default.
+		cfgTuiFullscreen.set(mode.settings, false);
 	});
 	afterEach(async () => {
 		mode?.stop();
@@ -227,7 +232,7 @@ describe("inline click-to-focus geometry", () => {
 		expect(workerBg()).toEqual(before);
 	});
 
-	it("expands and collapses the pinned jump list through SGR clicks", async () => {
+	it("routes a click on the compact pinned HUD line to its first running agent", async () => {
 		cfgTuiMouse.set(mode.settings, true);
 		await mode.init({ suppressWelcomeIntro: true });
 		void mode.getUserInput();
@@ -245,25 +250,30 @@ describe("inline click-to-focus geometry", () => {
 				detached: true,
 			});
 		}
-		const clickRow = async (marker: string): Promise<void> => {
-			await term.waitForRender(() => plainRows(term.getViewport()).some(row => row.includes(marker)));
-			const viewport = plainRows(term.getViewport());
-			const screenRow = viewport.findIndex(row => row.includes(marker));
-			expect(screenRow).toBeGreaterThanOrEqual(0);
-			term.sendInput(`\x1b[<0;5;${screenRow + 1}M`);
-		};
+		await term.waitForRender(() => plainRows(term.getViewport()).some(row => row.includes("Sub Agents")));
 
-		// Collapsed by default: three rows plus the expander.
-		await term.waitForRender(() => plainRows(term.getViewport()).some(row => row.includes("more — expand")));
-		expect(plainRows(term.getViewport()).some(row => row.includes("ToggleAgent3"))).toBe(false);
+		// The pinned HUD is one compact line (`Sub Agents · N running [Alt+A to
+		// open]`): it lists no agent rows and has no expander to click, so the
+		// overflow rows and the expand/collapse pair never paint.
+		const viewport = plainRows(term.getViewport());
+		expect(viewport.some(row => row.includes("Sub Agents · 5 running"))).toBe(true);
+		expect(viewport.some(row => row.includes("ToggleAgent"))).toBe(false);
+		expect(viewport.some(row => row.includes("more — expand") || row.includes("show less"))).toBe(false);
 
-		// Clicking the expander paints the slotted window with a collapse row.
-		await clickRow("more — expand");
-		await term.waitForRender(() => plainRows(term.getViewport()).some(row => row.includes("show less")));
-		expect(plainRows(term.getViewport()).some(row => row.includes("ToggleAgent4"))).toBe(true);
-		// Clicking it again collapses back to a few rows.
-		await clickRow("show less");
-		await term.waitForRender(() => plainRows(term.getViewport()).some(row => row.includes("more — expand")));
-		expect(plainRows(term.getViewport()).some(row => row.includes("ToggleAgent3"))).toBe(false);
+		// That single line still names a click target: the first agent in
+		// registry order, resolved through the same viewport-local row the SGR
+		// click router uses.
+		const hudRow = viewport.findIndex(row => row.includes("Sub Agents"));
+		expect(hudRow).toBeGreaterThanOrEqual(0);
+		const top = mode.ui.getMutableViewport().top;
+		expect(mode.resolveViewportClickCandidates(hudRow - top)).toEqual(["ToggleAgent0"]);
+
+		// Clicking it consumes the report and repaints the same one-line HUD
+		// instead of expanding anything.
+		term.sendInput(`\x1b[<0;5;${hudRow + 1}M`);
+		await term.waitForRender();
+		const after = plainRows(term.getViewport());
+		expect(after.filter(row => row.includes("Sub Agents")).length).toBe(1);
+		expect(after.some(row => row.includes("more — expand") || row.includes("show less"))).toBe(false);
 	});
 });

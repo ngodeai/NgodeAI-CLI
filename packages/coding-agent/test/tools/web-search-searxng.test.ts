@@ -79,7 +79,9 @@ describe("SearXNG web search provider", () => {
 			fetch: fetchMock,
 		});
 
-		expect(captured.q).toBe("17.1.1 release github.com/ngodeai/NgodeAI-CLI releases site:github.com");
+		// `site:` values are normalized (lowercased) by the query parser before they
+		// are demoted to plain terms, so the path arrives in its canonical case.
+		expect(captured.q).toBe("17.1.1 release github.com/ngodeai/ngodeai-cli releases site:github.com");
 	});
 
 	it("maps lang: to the language param and re-emits remaining directives in q", async () => {

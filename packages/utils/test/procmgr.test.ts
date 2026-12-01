@@ -73,7 +73,7 @@ describe("refreshShellConfigCache", () => {
 	it.skipIf(process.platform !== "linux")(
 		"keeps a launcher-exported value the project's dotenv file repeats, and drops dotenv-only values",
 		async () => {
-			const project = tempProject("NGODEAI_REFRESH_SHARED=same\nOMP_REFRESH_DOTENV_ONLY=from-dotenv\n");
+			const project = tempProject("NGODEAI_REFRESH_SHARED=same\nNGODEAI_REFRESH_DOTENV_ONLY=from-dotenv\n");
 			const result = await probe(
 				project,
 				{ NGODEAI_REFRESH_SHARED: "same", NGODEAI_REFRESH_DOTENV_ONLY: undefined },

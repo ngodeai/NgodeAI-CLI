@@ -508,15 +508,17 @@ describe("HookEditorComponent prompt-style mode", () => {
 		expect(onCancel).not.toHaveBeenCalled();
 	});
 
-	it("renders prompt-style editor with rounded overlay chrome", () => {
+	it("renders prompt-style editor with brand-card overlay chrome", () => {
 		const component = new HookEditorComponent(createTui(), "Prompt", undefined, vi.fn(), vi.fn(), {
 			promptStyle: true,
 		});
 
 		const lines = renderLines(component);
 
-		expect(lines[0]).toMatch(/^╭─ Prompt .*╮$/);
-		expect(lines.at(-1)).toMatch(/^╰.*╯$/);
+		// Brand card: `▪` corners with a three-cell cap around the title, matching
+		// the welcome banner and tool cards (see chrome/overlay-box.ts).
+		expect(lines[0]).toMatch(/^▪─── Prompt .*▪$/);
+		expect(lines.at(-1)).toMatch(/^▪─+▪$/);
 		expect(lines.some(line => line.includes("> "))).toBe(true);
 	});
 

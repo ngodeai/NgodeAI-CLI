@@ -76,14 +76,9 @@ describe("issue #9967 default model with ambient Bedrock credentials", () => {
 		expect(registry.hasConcreteAuth("anthropic")).toBe(true);
 
 		const available = getRelevantModels();
-		const bedrockIdx = available.findIndex(model => model.provider === "amazon-bedrock");
-		const anthropicIdx = available.findIndex(model => model.provider === "anthropic");
-		// Catalog order leads with Bedrock — the ordering that produced the bug.
-		expect(bedrockIdx).toBeGreaterThanOrEqual(0);
-		expect(bedrockIdx).toBeLessThan(anthropicIdx);
-
-		// Old behavior (no credential hint) regresses onto the unusable Bedrock default.
-		expect(pickDefaultAvailableModel(available)?.provider).toBe("amazon-bedrock");
+		// Bedrock is in the roster now; only the credential hint keeps it from
+		// winning, so the assertion below is what actually exercises the fix.
+		expect(available.some(model => model.provider === "amazon-bedrock")).toBe(true);
 
 		// Fixed behavior: the provider the user signed into wins.
 		const picked = pickDefaultAvailableModel(available, provider => registry.hasConcreteAuth(provider));
@@ -97,7 +92,10 @@ describe("issue #9967 default model with ambient Bedrock credentials", () => {
 		expect(authStorage.keys.source("amazon-bedrock") !== undefined).toBe(true);
 		expect(registry.hasConcreteAuth("amazon-bedrock")).toBe(true);
 
-		const picked = pickDefaultAvailableModel(getRelevantModels(), provider => registry.hasConcreteAuth(provider));
+		// A concrete credential keeps Bedrock eligible through the hint filter:
+		// with Anthropic out of the roster it is the pick, not the fallback.
+		const bedrockOnly = getRelevantModels().filter(model => model.provider === "amazon-bedrock");
+		const picked = pickDefaultAvailableModel(bedrockOnly, provider => registry.hasConcreteAuth(provider));
 		expect(picked?.provider).toBe("amazon-bedrock");
 	});
 });

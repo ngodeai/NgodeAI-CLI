@@ -2,6 +2,22 @@
 
 All notable changes to NgodeAI CLI will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Default model selection ignored availability order.** Picking a startup default ranked every provider's default by priority, so an account default (e.g. a signed-in Devin model) lost to another provider's bundled default. The first available default now wins, ranked only against models sharing its id.
+- **`ngodeai update` via mise targeted a repository that does not exist.** The tool id is `github:ngodeai/NgodeAI-CLI` again.
+- **WebMCP was never available in the bundled browser.** The launch flags carried only the pre-shipment `WebMCPTesting` alias; the shipped `WebMCP` feature is now enabled too.
+- **A rewritten archive could be read with its previous contents.** The reader cache keyed on inode/size/mtime, which a same-size rewrite inside one timestamp granule leaves unchanged; a freshly written archive is no longer memoized.
+- **Sub-micro per-token rates rendered as `$0`.** Prices below a millionth per million tokens now print their real value instead of rounding to free.
+- **Pasting an image from a Windows folder whose name has a space degraded to text.** The single-path recovery now recognises a path split at the space instead of treating the continuation as a second attachment.
+- **The `decisions.*` settings had no group and were missing from `/settings`.** They now appear under Interaction → Artificial Decisions.
+
+### Changed
+
+- `scripts/check-branding.ts` no longer reports itself: the guard spells the banned tokens by definition, so its own file is outside the scan.
+
 ## [1.0.9] - 2026-11-18
 
 ### Added

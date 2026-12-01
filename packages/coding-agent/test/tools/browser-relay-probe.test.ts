@@ -174,8 +174,8 @@ describe("waitForRelayExtension", () => {
 	});
 
 	it.each([
-		{ version: "18.5.1", clients: 0, outcome: "idle-older-relay" },
-		{ version: "18.5.1", clients: 1, outcome: "ready" },
+		{ version: "0.9.9", clients: 0, outcome: "idle-older-relay" },
+		{ version: "0.9.9", clients: 1, outcome: "ready" },
 		{ version: "999.0.0", clients: 0, outcome: "ready" },
 		{ version: VERSION, clients: 0, outcome: "ready" },
 	])(

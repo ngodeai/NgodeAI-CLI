@@ -167,6 +167,12 @@ async function createContext() {
 	focused = editor;
 	const ctx = {
 		editor: editor as unknown as InteractiveModeContext["editor"],
+		composer: {
+			fullscreen: false,
+			setRunActive: vi.fn(),
+			scrollBy: vi.fn(),
+			scrollToEdge: vi.fn(),
+		},
 		resetDisplayAfterAppearanceRefresh,
 		ui: {
 			requestRender,

@@ -64,6 +64,12 @@ async function createHarness(factory: ExtensionFactory) {
 	};
 	const ctx = {
 		editor,
+		composer: {
+			fullscreen: false,
+			setRunActive: vi.fn(),
+			scrollBy: vi.fn(),
+			scrollToEdge: vi.fn(),
+		},
 		session,
 		viewSession: session,
 		sessionManager,

@@ -116,15 +116,18 @@ describe("empty foreground contrast", () => {
 		}
 	});
 
-	it("keeps filled composer text contrasted against its painted surface", () => {
+	it("paints composer text with the theme's text token on its light surface", () => {
 		const { dark } = createBaseThemes();
 		try {
 			setThemeInstance(createTheme(defaultThemes.porcelain, { mode: "truecolor" }));
 			const editor = new Editor(getEditorTheme());
-			editor.setBorderStyle("field");
+			editor.setBorderStyle("claude");
 			editor.setText("typed");
 
-			expect(editor.render(40).join("\n")).toContain("\x1b[48;2;80;112;160m\x1b[38;2;229;229;231m typed");
+			// The shipped composer is unfilled, so the contrast comes from the
+			// theme's `text` token (#000000 on porcelain) painted after the `❯ `
+			// gutter — never a background fill behind the prompt.
+			expect(editor.render(40).join("\n")).toContain("❯ \x1b[38;2;0;0;0mtyped");
 		} finally {
 			setThemeInstance(dark);
 		}

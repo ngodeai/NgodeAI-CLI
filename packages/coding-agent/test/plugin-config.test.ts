@@ -6,7 +6,7 @@ import { runPluginCommand } from "@ngodeai/coding-agent/cli/plugin-cli";
 import { PluginManager } from "@ngodeai/coding-agent/extensibility/plugins/manager";
 import { initTheme } from "@ngodeai/tui/theme";
 import * as piUtils from "@ngodeai/utils";
-import { removeWithRetries } from "@ngodeai/utils";
+import { PLUGINS_LOCKFILE_NAME, removeWithRetries } from "@ngodeai/utils";
 
 beforeAll(async () => {
 	await initTheme(false);
@@ -20,7 +20,7 @@ describe("plugin config", () => {
 	beforeEach(async () => {
 		tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "ngode-plugin-config-"));
 		pluginsDir = path.join(tmpRoot, "plugins");
-		lockfile = path.join(pluginsDir, "ngode-plugins.lock.json");
+		lockfile = path.join(pluginsDir, PLUGINS_LOCKFILE_NAME);
 
 		spyOn(piUtils, "getPluginsDir").mockReturnValue(pluginsDir);
 		spyOn(piUtils, "getPluginsLockfile").mockReturnValue(lockfile);
@@ -171,7 +171,7 @@ describe("plugin config", () => {
 		await fs.mkdir(path.dirname(projectPluginPath), { recursive: true });
 		await fs.symlink(projectInstallPath, projectPluginPath, "dir");
 		await Bun.write(
-			path.join(projectPluginsDir, "ngode-plugins.lock.json"),
+			path.join(projectPluginsDir, PLUGINS_LOCKFILE_NAME),
 			JSON.stringify({
 				plugins: { [pluginName]: { version: "2.0.0", enabledFeatures: null, enabled: true } },
 				settings: {},
@@ -213,7 +213,7 @@ describe("plugin config", () => {
 		await fs.mkdir(path.join(projectRoot, "node_modules"), { recursive: true });
 		await fs.symlink(installPath, path.join(projectRoot, "node_modules", "ngode-commit"), "dir");
 		await Bun.write(
-			path.join(projectRoot, "ngode-plugins.lock.json"),
+			path.join(projectRoot, PLUGINS_LOCKFILE_NAME),
 			JSON.stringify({
 				plugins: { "ngode-commit": { version: "2.0.0", enabledFeatures: null, enabled } },
 				settings: {},

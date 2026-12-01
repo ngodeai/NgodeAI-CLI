@@ -67,6 +67,14 @@ const archiveReaderCache = new LRUCache<string, CachedArchiveReader>({
 	sizeCalculation: cached => Math.max(1, cached.entryCount),
 });
 
+/**
+ * Stats younger than this are never memoized (git's racy-clean rule): on a
+ * coarse-timestamp filesystem a same-size rewrite inside one timestamp granule
+ * leaves the identity unchanged, so a freshly written archive could be pinned
+ * to a reader for content that no longer exists.
+ */
+const RACY_ARCHIVE_STAT_MS = 2_000;
+
 async function openArchiveCached(absolutePath: string): Promise<ArchiveReader> {
 	// A vanished or unreadable archive is reported by the opener, as it always has been.
 	const stat = await Bun.file(absolutePath)
@@ -85,6 +93,14 @@ async function openArchiveCached(absolutePath: string): Promise<ArchiveReader> {
 	}
 	const reader = await openArchive(absolutePath);
 	if (!CACHEABLE_ARCHIVE_FORMATS[reader.format]) {
+		archiveReaderCache.delete(absolutePath);
+		return reader;
+	}
+	// The stat also predates the open, and a same-size rewrite restores mtime:
+	// while the file is still inside the racy window the identity cannot vouch
+	// for the reader, so the next read reopens instead of replaying it.
+	const changedMs = Math.max(stat.mtimeMs, stat.ctimeMs);
+	if (Date.now() - changedMs < RACY_ARCHIVE_STAT_MS) {
 		archiveReaderCache.delete(absolutePath);
 		return reader;
 	}

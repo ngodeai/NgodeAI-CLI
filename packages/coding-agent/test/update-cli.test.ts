@@ -525,10 +525,10 @@ describe("update-cli install target detection", () => {
 
 	it("uses mise update when prioritized ngodeai is in an active mise bin path", () => {
 		const method = resolveUpdateMethodForTest(
-			"/Users/test/.local/share/mise/installs/github-can1357-ngodeai/latest/bin/ngodeai",
+			"/Users/test/.local/share/mise/installs/github-ngodeai-NgodeAI-CLI/latest/bin/ngodeai",
 			undefined,
 			{
-				miseBinDirs: ["/Users/test/.local/share/mise/installs/github-can1357-ngodeai/latest/bin"],
+				miseBinDirs: ["/Users/test/.local/share/mise/installs/github-ngodeai-NgodeAI-CLI/latest/bin"],
 			},
 		);
 
@@ -546,8 +546,8 @@ describe("update-cli install target detection", () => {
 
 describe("update-cli package manager commands", () => {
 	it("targets the Homebrew tap formula and switches to reinstall for forced updates", () => {
-		expect(buildHomebrewUpdateArgs(false)).toEqual(["upgrade", "can1357/tap/ngodeai"]);
-		expect(buildHomebrewUpdateArgs(true)).toEqual(["reinstall", "can1357/tap/ngodeai"]);
+		expect(buildHomebrewUpdateArgs(false)).toEqual(["upgrade", "ngodeai/tap/ngodeai"]);
+		expect(buildHomebrewUpdateArgs(true)).toEqual(["reinstall", "ngodeai/tap/ngodeai"]);
 	});
 
 	it("targets the mise GitHub backend and overrides release-age settings for attended updates", () => {
@@ -976,14 +976,14 @@ describe("update-cli bun cache pruning", () => {
 			path.join(dir, "react@19.2.6@@@1", "package.json"),
 			JSON.stringify({ name: "react", version: "19.2.6" }),
 		);
-		await Bun.write(path.join(dir, "@ngodeai", "pi-utils", "15.7.6@@@1"), "");
-		await Bun.write(path.join(dir, "@ngodeai", "pi-utils", "15.8.0@@@1"), "");
+		await Bun.write(path.join(dir, "@ngodeai", "utils", "15.7.6@@@1"), "");
+		await Bun.write(path.join(dir, "@ngodeai", "utils", "15.8.0@@@1"), "");
 		await Bun.write(
-			path.join(dir, "@ngodeai", "pi-utils@15.7.6@@@1", "package.json"),
+			path.join(dir, "@ngodeai", "utils@15.7.6@@@1", "package.json"),
 			JSON.stringify({ name: "@ngodeai/utils", version: "15.7.6" }),
 		);
 		await Bun.write(
-			path.join(dir, "@ngodeai", "pi-utils@15.8.0@@@1", "package.json"),
+			path.join(dir, "@ngodeai", "utils@15.8.0@@@1", "package.json"),
 			JSON.stringify({ name: "@ngodeai/utils", version: "15.8.0" }),
 		);
 		await Bun.write(path.join(dir, "chalk", "4.1.2@@@1"), "");
@@ -1004,10 +1004,10 @@ describe("update-cli bun cache pruning", () => {
 		expect(await Bun.file(path.join(dir, "react@18.3.1@@@1", "package.json")).exists()).toBe(false);
 		expect(await Bun.file(path.join(dir, "react", "19.2.6@@@1")).exists()).toBe(true);
 		expect(await Bun.file(path.join(dir, "react@19.2.6@@@1", "package.json")).exists()).toBe(true);
-		expect(await Bun.file(path.join(dir, "@ngodeai", "pi-utils", "15.7.6@@@1")).exists()).toBe(false);
-		expect(await Bun.file(path.join(dir, "@ngodeai", "pi-utils@15.7.6@@@1", "package.json")).exists()).toBe(false);
-		expect(await Bun.file(path.join(dir, "@ngodeai", "pi-utils", "15.8.0@@@1")).exists()).toBe(true);
-		expect(await Bun.file(path.join(dir, "@ngodeai", "pi-utils@15.8.0@@@1", "package.json")).exists()).toBe(true);
+		expect(await Bun.file(path.join(dir, "@ngodeai", "utils", "15.7.6@@@1")).exists()).toBe(false);
+		expect(await Bun.file(path.join(dir, "@ngodeai", "utils@15.7.6@@@1", "package.json")).exists()).toBe(false);
+		expect(await Bun.file(path.join(dir, "@ngodeai", "utils", "15.8.0@@@1")).exists()).toBe(true);
+		expect(await Bun.file(path.join(dir, "@ngodeai", "utils@15.8.0@@@1", "package.json")).exists()).toBe(true);
 		expect(await Bun.file(path.join(dir, "chalk", "4.1.2@@@1")).exists()).toBe(true);
 		expect(await Bun.file(path.join(dir, "chalk@4.1.2@@@1", "package.json")).exists()).toBe(true);
 	});

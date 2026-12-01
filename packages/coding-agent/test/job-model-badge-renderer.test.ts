@@ -17,6 +17,15 @@ const hyperlinkPattern = /\x1b\]8;[^\x1b\x07]*(?:\x07|\x1b\\)/g;
 let uiTheme: Theme;
 let priorShowResolvedModelBadge = false;
 
+/** Job rows ride the brand card, so strip the `│ … │` frame before matching. */
+function jobRow(text: string, index = 1): string {
+	const row = text.split("\n")[index] ?? "";
+	const border = uiTheme.boxBrand.vertical;
+	const start = row.indexOf(border);
+	const end = row.lastIndexOf(border);
+	return start >= 0 && end > start ? row.slice(start + 1, end).trim() : row;
+}
+
 // Model badges live on job-tree rows, which a wait card draws once expanded (Ctrl+O).
 function renderJobText(details: Omit<CoordinationDetails, "op">, expanded = true, live = false, width = 160): string {
 	const component = waitToolRenderer.renderResult(
@@ -96,7 +105,7 @@ describe("hub jobs task model badges", () => {
 			true,
 			60,
 		);
-		const row = text.split("\n")[1]!;
+		const row = jobRow(text);
 
 		expect(row).toContain(`${uiTheme.icon.advisor} Architect`);
 		expect(row).toContain(thinkingLevelGlyph(ThinkingLevel.High, uiTheme));
@@ -127,7 +136,7 @@ describe("hub jobs task model badges", () => {
 			false,
 			60,
 		);
-		const row = text.split("\n")[1]!;
+		const row = jobRow(text);
 
 		expect(row).toContain(`${uiTheme.icon.advisor} Architect`);
 		expect(row).toContain("task");
@@ -304,7 +313,7 @@ describe("hub jobs task model badges", () => {
 						false,
 						width,
 					);
-					const row = text.split("\n")[1]!;
+					const row = jobRow(text);
 					expect(row).toStartWith("界界└ ");
 					expect(row).toEndWith(formatDuration(1000));
 					expect(row).toContain("LongWorker");

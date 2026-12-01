@@ -21,6 +21,9 @@ const REPO_ROOT = path.join(import.meta.dir, "..");
 
 /** Generated, vendored, or third-party paths with no NgodeAI-authored text. */
 const SKIP_PATHS: readonly string[] = [
+	// This file *is* the pattern table: its rules, hints and prefilter spell the
+	// banned tokens by definition, so scanning it only ever reports itself.
+	"scripts/check-branding.ts",
 	"THIRD-PARTY-NOTICES.txt",
 	"bun.lock",
 	"Cargo.lock",

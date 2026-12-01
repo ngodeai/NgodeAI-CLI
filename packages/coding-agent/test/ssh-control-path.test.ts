@@ -9,10 +9,10 @@ import { assertOwnerPrivateDir, ownerPrivateDirError } from "../src/utils/owner-
 // past macOS's 104-byte sun_path once OpenSSH appends its mux temp suffix.
 describe("SSH control-path budget (#9070)", () => {
 	it("rejects a control dir that overflows sun_path once %C.sock + mux temp bind is added", () => {
-		// A representative macOS named-profile control dir is 48 bytes; the
-		// temporary bind path is 48 + 63 = 111 >= 104, so it must not fit.
+		// A representative macOS named-profile control dir is 52 bytes; the
+		// temporary bind path is 52 + 63 = 115 >= 104, so it must not fit.
 		const profileDir = "/Users/arthur/.ngodeai/profiles/upstream/ssh-control";
-		expect(Buffer.byteLength(profileDir)).toBe(48);
+		expect(Buffer.byteLength(profileDir)).toBe(52);
 		expect(controlPathFitsBudget(profileDir, "darwin")).toBe(false);
 		// The default (unprofiled) macOS dir stays within budget.
 		expect(controlPathFitsBudget("/Users/arthur/.ngodeai/ssh-control", "darwin")).toBe(true);
@@ -34,16 +34,16 @@ describe("SSH control-path budget (#9070)", () => {
 });
 
 describe("sshControlFallbackDir", () => {
-	it("is deterministic and leaves 11 bytes of macOS sun_path slack", () => {
+	it("is deterministic and leaves 9 bytes of macOS sun_path slack", () => {
 		const canonicalDir = "/Users/arthur/.ngodeai/profiles/upstream/ssh-control";
 		const a = sshControlFallbackDir(canonicalDir, 501);
 		const b = sshControlFallbackDir(canonicalDir, 501);
 		expect(a).toBe(b);
-		expect(a).toBe("/tmp/ngode-5434354bc38f9a50fbbd");
-		expect(Buffer.byteLength(a)).toBe(29);
+		expect(a).toBe("/tmp/ngode-67291724a9bf37b0af43");
+		expect(Buffer.byteLength(a)).toBe(31);
 		const tempBind = path.join(a, `${"a".repeat(40)}.sock.${"b".repeat(16)}`);
-		expect(Buffer.byteLength(tempBind)).toBe(92);
-		expect(103 - Buffer.byteLength(tempBind)).toBe(11);
+		expect(Buffer.byteLength(tempBind)).toBe(94);
+		expect(103 - Buffer.byteLength(tempBind)).toBe(9);
 		expect(controlPathFitsBudget(a, "darwin")).toBe(true);
 	});
 
@@ -68,7 +68,7 @@ describe("resolveSshControlDir", () => {
 	it("relocates to the bounded shared fallback when the canonical dir overflows", () => {
 		const canonicalDir = "/Users/arthur/.ngodeai/profiles/upstream/ssh-control";
 		const choice = resolveSshControlDir({ canonicalDir, platform: "darwin", uid: 501, tmpBase: "/tmp" });
-		expect(choice).toEqual({ dir: "/tmp/ngode-5434354bc38f9a50fbbd", shared: true });
+		expect(choice).toEqual({ dir: "/tmp/ngode-67291724a9bf37b0af43", shared: true });
 		expect(controlPathFitsBudget(choice.dir, "darwin")).toBe(true);
 	});
 

@@ -398,7 +398,7 @@ describe("profile alias installer", () => {
 					files.set(filePath, content);
 				},
 			}),
-		).rejects.toThrow("Invalid NGODEAI profile");
+		).rejects.toThrow("Invalid NgodeAI profile");
 		expect(files.size).toBe(0);
 	});
 

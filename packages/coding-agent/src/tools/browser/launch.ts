@@ -222,17 +222,47 @@ export async function loadPuppeteerInWorker(safeDir: string): Promise<typeof Pup
 	return loaded;
 }
 
+/**
+ * The debugger websocket `options` dials: given outright, or read from the discovery endpoint puppeteer itself
+ * queries. Empty when the answer carries none.
+ */
+async function dialedWebSocketUrl(options: ConnectOptions): Promise<string> {
+	if (options.browserWSEndpoint) return options.browserWSEndpoint;
+	if (!options.browserURL) return "";
+	try {
+		const response = await fetch(`${options.browserURL.replace(/\/+$/, "")}/json/version`, {
+			signal: AbortSignal.timeout(2_000),
+		});
+		if (!response.ok) return "";
+		const body: unknown = await response.json();
+		return isRecord(body) && typeof body.webSocketDebuggerUrl === "string" ? body.webSocketDebuggerUrl : "";
+	} catch {
+		return "";
+	}
+}
+
 /** Normalize transport event rejections before they cross browser or worker boundaries. */
 export async function connectPuppeteer(puppeteer: typeof Puppeteer, options: ConnectOptions): Promise<Browser> {
 	try {
 		return await puppeteer.connect(options);
 	} catch (error) {
-		// The WebSocket transports can reject with ErrorEvent rather than Error.
-		// Its message includes the actual debugger endpoint and handshake failure.
-		if (!(error instanceof Error) && isRecord(error) && typeof error.message === "string") {
-			throw new Error(error.message, { cause: error });
+		// The WebSocket transports can reject with ErrorEvent rather than Error, and a
+		// handshake failure does not always name the endpoint it dialed (ws reports a
+		// bare "Unexpected server response: <status>"). Name it here, keeping the
+		// original error instance so callers can still recognize timeouts.
+		const failure =
+			error instanceof Error
+				? error
+				: isRecord(error) && typeof error.message === "string"
+					? new Error(error.message, { cause: error })
+					: toError(error);
+		if (!isPuppeteerTimeout(failure)) {
+			const endpoint = await dialedWebSocketUrl(options);
+			if (endpoint !== "" && !failure.message.includes(endpoint)) {
+				failure.message = `WebSocket connection to '${endpoint}' failed: ${failure.message}`;
+			}
 		}
-		throw toError(error);
+		throw failure;
 	}
 }
 
@@ -583,7 +613,9 @@ export function buildHeadlessLaunchArgs(
 		"--disable-setuid-sandbox",
 		DISABLE_AUTOMATION_CONTROLLED_ARG,
 		"--hide-scrollbars",
-		"--enable-features=WebMCPTesting,DevToolsWebMCPSupport",
+		// `WebMCP` is the shipped feature name (Chrome 152+); `WebMCPTesting` was its
+		// pre-shipment alias and is still honoured by older builds. Unknown names are ignored.
+		"--enable-features=WebMCP,WebMCPTesting,DevToolsWebMCPSupport",
 		`--window-size=${viewport.width},${viewport.height}`,
 	];
 	if (features.ignoreHttpsErrors) launchArgs.push("--ignore-certificate-errors");

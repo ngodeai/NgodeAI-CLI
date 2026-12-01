@@ -773,6 +773,14 @@ describe("extractImagePastePathsFromText (issue #6578)", () => {
 			expected: ["/Users/me/My Photos/shot 1.png"],
 		},
 		{
+			// Same shape on Windows, where the continuation after the space is
+			// "explicit" only because it carries backslashes: `AMD\AppData\…` is
+			// the rest of one profile path, not a second dragged file.
+			name: "a Windows path whose spaced directory precedes a backslash continuation",
+			text: "C:\\Users\\Jane Doe\\AppData\\Local\\Temp\\shot.png",
+			expected: ["C:\\Users\\Jane Doe\\AppData\\Local\\Temp\\shot.png"],
+		},
+		{
 			// The escape asserts the space belongs to the path, so the `/sub`
 			// that follows is a component rather than a second drag payload.
 			name: "a path whose escaped space precedes a slash-led component",

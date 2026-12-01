@@ -2,7 +2,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "bun:test
 import * as path from "node:path";
 import { Agent } from "@ngodeai/agent-core";
 import { ModelRegistry } from "@ngodeai/coding-agent/config/model-registry";
-import { resetSettingsForTest, Settings } from "@ngodeai/coding-agent/config/settings";
+import { resetSettingsForTest, Settings, settings } from "@ngodeai/coding-agent/config/settings";
+import { cfgSidebarEnabled } from "@ngodeai/coding-agent/modes/settings";
 import { InteractiveMode } from "@ngodeai/coding-agent/modes/interactive-mode";
 import { AgentSession } from "@ngodeai/coding-agent/session/agent-session";
 import { AuthStorage } from "@ngodeai/coding-agent/session/auth-storage";
@@ -34,6 +35,9 @@ describe("text-mode command reports on a real terminal core", () => {
 		resetSettingsForTest();
 		tempDir = TempDir.createSync("@pi-command-report-");
 		await Settings.init({ inMemory: true, cwd: tempDir.path() });
+		// The right-hand status sidebar splits the viewport; these assertions read
+		// whole terminal rows, so this test runs the transcript full-width.
+		cfgSidebarEnabled.override(settings, false);
 		authStorage = await AuthStorage.create(path.join(tempDir.path(), "testauth.db"));
 		const modelRegistry = new ModelRegistry(authStorage);
 		const model = modelRegistry.find("anthropic", "claude-sonnet-4-5");

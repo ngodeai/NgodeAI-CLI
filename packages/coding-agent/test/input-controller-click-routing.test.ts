@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { KeybindingsManager } from "@ngodeai/tui/app-keybindings";
 import { resetSettingsForTest, Settings, settings } from "@ngodeai/coding-agent/config/settings";
 import { PINNED_HUD_TOGGLE_ID } from "@ngodeai/tui/prompt/composer";
@@ -20,6 +20,12 @@ function makeHarness() {
 	const focused: string[] = [];
 	let toggled = 0;
 	const ctx = {
+		composer: {
+			fullscreen: false,
+			setRunActive: vi.fn(),
+			scrollBy: vi.fn(),
+			scrollToEdge: vi.fn(),
+		},
 		ui: {
 			addInputListener: (fn: (data: string) => { consume?: boolean; data?: string } | undefined) => {
 				listeners.push(fn);

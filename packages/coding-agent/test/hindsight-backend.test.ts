@@ -673,7 +673,7 @@ describe("hindsightBackend live bank routing", () => {
 		await hindsightBackend.applySettings!(session as never, ["hindsight.scoping"]);
 
 		const next = session.getHindsightSessionState();
-		expect(next?.bankId).toBe("ngode-proj");
+		expect(next?.bankId).toBe("ngodeai-proj");
 		expect(next).not.toBe(initial);
 	});
 
@@ -765,13 +765,13 @@ describe("hindsightBackend live bank routing", () => {
 		expect(next).not.toBe(initial);
 		// With scoping=per-project the base falls back to the default ("ngodeai"),
 		// so the reset bank id picks up the project suffix from cwd.
-		expect(next?.bankId).toBe("ngode-_new_xengamekit");
+		expect(next?.bankId).toBe("ngodeai-_new_xengamekit");
 
 		next!.enqueueRetain("post-reset fact", "reset routing");
 		await next!.flushRetainQueue();
 
 		expect(retainBatchSpy).toHaveBeenCalledTimes(1);
-		expect(retainBatchSpy.mock.calls[0][0]).toBe("ngode-_new_xengamekit");
+		expect(retainBatchSpy.mock.calls[0][0]).toBe("ngodeai-_new_xengamekit");
 	});
 
 	// Companion case: when `hindsight.scoping` is `global`, clearing the
@@ -940,18 +940,18 @@ describe("hindsightBackend cwd rebind", () => {
 			agentDir: "/tmp",
 			taskDepth: 0,
 		});
-		expect(session.getHindsightSessionState()?.bankId).toBe("ngode-source");
+		expect(session.getHindsightSessionState()?.bankId).toBe("ngodeai-source");
 
 		deps.cwd = "/work/destination";
 		await rebindMemoryBackendForCwd(session as never);
 
 		const next = session.getHindsightSessionState();
-		expect(next?.bankId).toBe("ngode-destination");
+		expect(next?.bankId).toBe("ngodeai-destination");
 
 		next!.enqueueRetain("fact from the destination project");
 		await next!.flushRetainQueue();
 		expect(retainBatchSpy).toHaveBeenCalledTimes(1);
-		expect(retainBatchSpy.mock.calls[0][0]).toBe("ngode-destination");
+		expect(retainBatchSpy.mock.calls[0][0]).toBe("ngodeai-destination");
 	});
 
 	it.each([

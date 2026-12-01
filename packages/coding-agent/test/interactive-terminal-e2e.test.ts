@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { Agent } from "@ngodeai/agent-core";
 import type { AssistantMessage, ToolResultMessage, Usage } from "@ngodeai/ai";
 import { ModelRegistry } from "@ngodeai/coding-agent/config/model-registry";
-import { resetSettingsForTest, Settings } from "@ngodeai/coding-agent/config/settings";
+import { resetSettingsForTest, Settings, settings } from "@ngodeai/coding-agent/config/settings";
 import { Composer } from "@ngodeai/tui/prompt/composer";
 import { InteractiveMode } from "@ngodeai/coding-agent/modes/interactive-mode";
 import { initTheme } from "@ngodeai/tui/theme";
@@ -11,6 +11,7 @@ import { AgentSession } from "@ngodeai/coding-agent/session/agent-session";
 import { AuthStorage } from "@ngodeai/coding-agent/session/auth-storage";
 import { SessionManager } from "@ngodeai/coding-agent/session/session-manager";
 import { TempDir } from "@ngodeai/utils";
+import { cfgSidebarEnabled, cfgTuiFullscreen } from "@ngodeai/coding-agent/modes/settings";
 import { VirtualTerminal } from "../../tui/test/virtual-terminal";
 
 function plainRows(rows: readonly string[]): string[] {
@@ -50,6 +51,18 @@ describe("libkitty end-to-end", () => {
 		term = new VirtualTerminal(120, 32);
 		const composer = new Composer({ terminal: term });
 		mode = new InteractiveMode(session, "test", undefined, () => {}, undefined, undefined, undefined, composer);
+		// These cases assert normal-buffer behaviour: retired rows land in native
+		// scrollback, resizes replay the inline viewport, and the frame provider
+		// reports its reset paints. A fullscreen session paints the alternate
+		// buffer and retires nothing, so pin the setting off instead of
+		// inheriting the fullscreen default.
+		cfgTuiFullscreen.set(mode.settings, false);
+		// These cases read exact transcript rows out of the scroll buffer at 120
+		// columns. The status sidebar is a separate pinned pane that pads every
+		// row it shares with the transcript, so leaving it on would make a row's
+		// text depend on unrelated chrome. `syncComposerShape` reads the setting
+		// from the global layer, so turn it off there.
+		cfgSidebarEnabled.set(settings, false);
 	});
 
 	afterEach(async () => {
@@ -384,6 +397,10 @@ describe("libkitty end-to-end", () => {
 		const buffer = () => plainRows(term.getScrollBuffer());
 		expect(buffer().some(row => row.includes("SHAKE_RETIRED_REASONING"))).toBe(true);
 		await mode.handleShakeCommand("thinking");
+		// The rebuild clears the scrollback and repaints: the header replay lands
+		// on the first frame, the rebuilt transcript retires on the next. Wait for
+		// the replay to reach the tail of the answer before reading the buffer.
+		await term.waitForRender(() => buffer().some(row => row.trim() === "Answer marker 1"));
 		await term.waitForRender();
 
 		const rows = buffer();

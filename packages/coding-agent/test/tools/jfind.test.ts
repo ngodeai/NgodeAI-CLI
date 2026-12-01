@@ -309,7 +309,9 @@ describe("jfind cascade", () => {
 				getSessionFile: () => null,
 				getSessionSpawns: () => "*",
 				settings: Settings.isolated({ "find.enabled": "on" }),
-				modelRegistry: {} as never,
+				// `primaryModel()` still resolves the judge role chain after the failures; an
+				// empty catalog leaves it without a model to report.
+				modelRegistry: { getAvailable: () => [] } as never,
 			});
 			const result = await tool.execute("x", { query: "token refresh", grep_keywords: ["refreshToken"] });
 			expect(result.isError).toBe(true);

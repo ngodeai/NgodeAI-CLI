@@ -59,7 +59,8 @@ function imagesCell(model: Model<Api>): string {
 		.split("│")
 		.map(cell => cell.trim())
 		.filter(cell => cell.length > 0);
-	return cells.at(-1) ?? "";
+	// Columns: model, context, max-out, thinking, images, price/M.
+	return cells.at(-2) ?? "";
 }
 
 describe("ngodeai models kind filtering", () => {

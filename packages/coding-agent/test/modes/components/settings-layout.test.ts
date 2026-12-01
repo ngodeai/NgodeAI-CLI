@@ -113,19 +113,19 @@ describe("settings layout", () => {
 			},
 		);
 
-		for (const ch of "composer shape") selector.handleInput(ch);
-		// Open the composer.shape submenu
+		for (const ch of "snapcompact shape") selector.handleInput(ch);
+		// Open the snapcompact.shape submenu
 		selector.handleInput("\n");
 
 		const rendered = selector.render(80).join("\n");
-		expect(rendered).toContain("Composer Shape");
-		expect(rendered).toContain("Preview:");
-		expect(rendered).toContain("Ask anything");
+		expect(rendered).toContain("Snapcompact Shape");
+		expect(rendered).toContain("Sample (zoomed)");
+		expect(rendered).toContain("auto → ");
 
-		// Cycle down to claude
+		// Cycle down to the first explicit variant; the preview follows the highlight.
 		selector.handleInput("\x1b[B");
 		const nextRendered = selector.render(80).join("\n");
-		expect(nextRendered).toContain("Claude Code");
-		expect(nextRendered).toContain("Preview:");
+		expect(nextRendered).not.toContain("auto → ");
+		expect(nextRendered).toContain("Sample (zoomed)");
 	});
 });

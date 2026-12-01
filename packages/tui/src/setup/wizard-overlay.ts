@@ -81,6 +81,8 @@ export class SetupWizardComponent implements Component, OverlayFocusOwner {
 	#disposed = false;
 	/** Screen row where the active scene's body began in the last rendered frame. */
 	#bodyRowStart = 0;
+	/** Screen column where the active scene's body began in the last rendered frame. */
+	#bodyColStart = 0;
 	#sceneFocusTarget: Component | undefined;
 
 	constructor(
@@ -153,7 +155,8 @@ export class SetupWizardComponent implements Component, OverlayFocusOwner {
 	 * Mouse handling for the fullscreen wizard (SGR tracking is on while the
 	 * overlay holds the alternate screen). The frame paints from screen row 0,
 	 * so report coordinates index directly into the last rendered lines: scene
-	 * body rows start at #bodyRowStart, indented by SCENE_MARGIN_X. Scenes
+	 * body rows start at #bodyRowStart, and body columns at #bodyColStart (the
+	 * card's left offset, its border, and SCENE_MARGIN_X). Scenes
 	 * that implement routeMouse get hit-tested events (wheel, hover, click);
 	 * for the rest a wheel notch falls back to an arrow key. A left click
 	 * advances the splash/outro like Enter. Raw reports never reach scene
@@ -169,7 +172,7 @@ export class SetupWizardComponent implements Component, OverlayFocusOwner {
 		const scene = this.#activeScene;
 		if (!scene) return;
 		if (scene.routeMouse) {
-			scene.routeMouse(event, event.row - this.#bodyRowStart, event.col - SCENE_MARGIN_X);
+			scene.routeMouse(event, event.row - this.#bodyRowStart, event.col - this.#bodyColStart);
 			return;
 		}
 		if (event.wheel !== null) {
@@ -354,8 +357,9 @@ export class SetupWizardComponent implements Component, OverlayFocusOwner {
 					padding(Math.max(0, width - cardLeft - cardWidth)),
 			);
 		}
-		// Body row offset inside the card, for mouse hit-testing.
+		// Body offsets inside the card, for mouse hit-testing.
 		this.#bodyRowStart = top + 1 + header.length;
+		this.#bodyColStart = cardLeft + 1 + SCENE_MARGIN_X;
 		return lines;
 	}
 

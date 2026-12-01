@@ -99,6 +99,11 @@ SOURCE_BUN_HOME="$WORK_DIR/bun-source"
 (
    export BUN_INSTALL="$SOURCE_BUN_HOME"
    export PATH="$BUN_INSTALL/bin:$PATH"
+   # `bin.ngodeai` points at `dist/cli.js`, which is generated and gitignored:
+   # `bun link` writes a shim to a file that does not exist in a fresh checkout,
+   # so the shim died with 127. Build the bundle first, exactly as a source
+   # install does before the bin is usable.
+   bun --cwd="$ROOT_DIR/packages/coding-agent" run gen:bundle
    bun --cwd="$ROOT_DIR/packages/coding-agent" link
    smoke_cli "$BUN_INSTALL/bin/ngodeai"
 )

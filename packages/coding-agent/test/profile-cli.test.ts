@@ -258,7 +258,7 @@ describe("global --profile flag", () => {
 			]);
 
 			expect(stdout, stderr).toContain("HANDLED");
-			expect(stderr).toContain("Invalid NGODEAI profile");
+			expect(stderr).toContain("Invalid NgodeAI profile");
 			expect(exitCode).toBe(1);
 		} finally {
 			await removeWithRetries(root);

@@ -755,7 +755,8 @@ function isFreeModel(model: Model): boolean {
 function formatCostLeg(n: number): string {
 	if (!Number.isFinite(n) || n < 0) return "?";
 	// Enough significant digits to keep a sub-cent rate recognisable, capped so
-	// a long float tail cannot blow out the column.
+	// a long float tail cannot blow out the column. Below a millionth, six
+	// decimals would round a real rate to `0`, so print every digit instead.
 	const s =
 		n >= 100
 			? String(Math.round(n))
@@ -765,7 +766,9 @@ function formatCostLeg(n: number): string {
 					? n.toFixed(2)
 					: n >= 0.01
 						? n.toFixed(3)
-						: n.toFixed(6);
+						: n >= 0.000001
+							? n.toFixed(6)
+							: n.toFixed(20);
 	return s.includes(".") ? s.replace(/\.?0+$/, "") : s;
 }
 

@@ -10,7 +10,9 @@ import { executeBuiltinSlashCommand } from "@ngodeai/coding-agent/slash-commands
 import { getConfigRootDir, refreshDirsFromEnv, setAgentDir } from "@ngodeai/utils";
 
 let tempDir: string;
-const originalAgentDir = process.env.PI_CODING_AGENT_DIR;
+// `setAgentDir` publishes the override under both names and NGODEAI_AGENT_DIR is
+// canonical, so the snapshot and the reset must cover both.
+const originalAgentDir = process.env.NGODEAI_AGENT_DIR ?? process.env.PI_CODING_AGENT_DIR;
 const fallbackAgentDir = path.join(getConfigRootDir(), "agent");
 const storage = new FileSessionStorage();
 
@@ -24,6 +26,7 @@ afterEach(async () => {
 		setAgentDir(originalAgentDir);
 	} else {
 		setAgentDir(fallbackAgentDir);
+		delete process.env.NGODEAI_AGENT_DIR;
 		delete process.env.PI_CODING_AGENT_DIR;
 	}
 	await fs.rm(tempDir, { recursive: true, force: true });
@@ -176,7 +179,11 @@ describe("/resume slash command", () => {
 		await fs.mkdir(xdgNgodeDir, { recursive: true });
 
 		const originalXdgData = process.env.XDG_DATA_HOME;
+		const originalNgodeaiAgentDir = process.env.NGODEAI_AGENT_DIR;
 		const originalPiCodingAgentDir = process.env.PI_CODING_AGENT_DIR;
+		// `setAgentDir` publishes the override under both names and NGODEAI_AGENT_DIR
+		// wins, so clearing only the legacy name keeps the XDG redirect from applying.
+		delete process.env.NGODEAI_AGENT_DIR;
 		delete process.env.PI_CODING_AGENT_DIR;
 		process.env.XDG_DATA_HOME = xdgDataDir;
 		refreshDirsFromEnv();
@@ -203,6 +210,7 @@ describe("/resume slash command", () => {
 		} finally {
 			if (originalXdgData !== undefined) process.env.XDG_DATA_HOME = originalXdgData;
 			else delete process.env.XDG_DATA_HOME;
+			if (originalNgodeaiAgentDir !== undefined) process.env.NGODEAI_AGENT_DIR = originalNgodeaiAgentDir;
 			if (originalPiCodingAgentDir !== undefined) process.env.PI_CODING_AGENT_DIR = originalPiCodingAgentDir;
 			refreshDirsFromEnv();
 		}

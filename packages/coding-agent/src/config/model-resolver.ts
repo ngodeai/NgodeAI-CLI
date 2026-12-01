@@ -111,11 +111,16 @@ export function pickDefaultAvailableModel(
 		accountDefaultProviders.has(model.provider)
 			? model.isProviderDefault === true
 			: isKnownProvider(model.provider) && DEFAULT_MODEL_PER_PROVIDER[model.provider] === model.id;
-	const defaultModels = models.filter(isDefaultForProvider);
-	if (defaultModels.length === 0) return models[0];
+	const firstDefault = models.find(isDefaultForProvider);
+	if (!firstDefault) return models[0];
 
+	// Rank only the group that shares the leading default's id: that is where a
+	// native/OAuth transport must beat a mirror. Unrelated provider defaults keep
+	// availability order, so an account default (e.g. Devin's) is not displaced
+	// by another provider's bundled default just because it ranks lower.
+	const sharedDefaultMatches = models.filter(model => model.id === firstDefault.id && isDefaultForProvider(model));
 	const providerPriority = buildModelProviderPriorityRank();
-	return defaultModels.sort((a, b) => {
+	return [...sharedDefaultMatches].sort((a, b) => {
 		const aRank = providerPriority.get(a.provider.toLowerCase()) ?? Number.POSITIVE_INFINITY;
 		const bRank = providerPriority.get(b.provider.toLowerCase()) ?? Number.POSITIVE_INFINITY;
 		if (aRank !== bRank) return aRank - bRank;

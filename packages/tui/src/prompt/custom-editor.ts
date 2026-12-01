@@ -233,8 +233,13 @@ function normalizePastedPath(path: string): string {
 	return (unquoted.startsWith("\\~/") ? unquoted.slice(1) : unquoted).replace(SHELL_ESCAPED_PATH_CHAR_REGEX, "$1");
 }
 
+/** Whether `path` starts with an unambiguous absolute anchor (root, home, `file://`, UNC, drive, dot-relative). */
+function isAnchoredPastedPath(path: string): boolean {
+	return ABSOLUTE_PATH_PREFIX_REGEX.test(path) || /^\.\.?[\\/]/.test(path);
+}
+
 function isExplicitPastedPath(path: string): boolean {
-	if (ABSOLUTE_PATH_PREFIX_REGEX.test(path) || /^\.\.?[\\/]/.test(path)) return true;
+	if (isAnchoredPastedPath(path)) return true;
 	if (URI_SCHEME_REGEX.test(path)) return false;
 	return path.includes("\\");
 }
@@ -347,6 +352,24 @@ function extractWholeTextAttachmentPath(text: string): string | undefined {
 }
 
 /**
+ * One anchored attachment path the splitter cut into a leading absolute segment
+ * plus relative continuations: on Windows a profile directory whose name has a
+ * space (`C:\Users\Jane Doe\Pictures\shot.png`) splits at the space, and the
+ * continuation is "explicit" only because {@link isExplicitPastedPath} accepts
+ * any backslash-bearing relative path. A real multi-file payload anchors every
+ * path (`/tmp/a.png /tmp/b.png`, `~/a.png ~/Pictures/b.png`), so a payload whose
+ * later segments are all relative is one spaced path, not several: recover it
+ * through {@link extractWholeTextAttachmentPath}, which still refuses anything
+ * previewable-less or carrying a second interior anchor.
+ */
+function extractSplitSingleAttachmentPath(text: string, paths: readonly string[] | undefined): string | undefined {
+	if (paths === undefined || paths.length < 2) return undefined;
+	if (!isAnchoredPastedPath(paths[0]!)) return undefined;
+	if (paths.slice(1).some(isAnchoredPastedPath)) return undefined;
+	return extractWholeTextAttachmentPath(text);
+}
+
+/**
  * Same shape as {@link extractBracketedImagePastePaths} but operates on a
  * payload that has already been stripped of the `\x1b[200~` / `\x1b[201~`
  * markers — used by the assembled-paste router in {@link CustomEditor.handleInput}
@@ -356,11 +379,17 @@ function extractWholeTextAttachmentPath(text: string): string | undefined {
  * its every-segment-is-a-path invariant), falls back to
  * {@link extractWholeTextAttachmentPath}, so a dropped macOS screenshot
  * (`Screenshot 2026-06-25 at 1.23.45 PM.png`) attaches as an image instead of
- * degrading to literal text (#6578).
+ * degrading to literal text (#6578). A split whose later segments are only
+ * relative continuations takes the same fallback through
+ * {@link extractSplitSingleAttachmentPath}.
  */
 export function extractImagePastePathsFromText(text: string): string[] | undefined {
 	const paths = extractPastePathsFromText(text);
-	if (paths !== undefined) return paths.every(isPreviewableAttachmentPath) ? paths : undefined;
+	if (paths !== undefined) {
+		if (paths.every(isPreviewableAttachmentPath)) return paths;
+		const split = extractSplitSingleAttachmentPath(text, paths);
+		return split ? [split] : undefined;
+	}
 	const wholePath = extractWholeTextAttachmentPath(text);
 	return wholePath ? [wholePath] : undefined;
 }
@@ -398,21 +427,23 @@ export function extractBracketedImagePastePath(data: string): string | undefined
  *
  * 1. Splitter pass (shared with the bracketed-paste handler) — handles
  *    quoted paths, shell-escaped spaces, and unambiguous single tokens.
- *    Returns the single previewable path when it parses cleanly; explicitly
- *    returns `undefined` when the splitter found multiple segments (so
+ *    Returns the single previewable path when it parses cleanly; returns
+ *    `undefined` when the splitter found several anchored paths (so
  *    ambiguous multi-path clipboard text like `/tmp/a.png /tmp/b.png`
  *    still falls through to the text fallback instead of being mis-loaded
- *    as one giant path).
- * 2. {@link extractWholeTextAttachmentPath} — only reached when the splitter
+ *    as one giant path), and recovers a leading absolute path whose relative
+ *    continuations are only spaced-directory segments through
+ *    {@link extractSplitSingleAttachmentPath}.
+ * 2. {@link extractWholeTextAttachmentPath} — reached when the splitter
  *    failed (every segment must look like an explicit path; an unescaped
- *    space in a real path breaks that). This is what recovers macOS
- *    screenshot filenames like
+ *    space in a real path breaks that) or produced such a split. This is
+ *    what recovers macOS screenshot filenames like
  *    `/Users/me/Desktop/Screenshot 2026-06-25 at 1.23.45 PM.png`.
  */
 export function extractImagePathFromText(text: string): string | undefined {
 	const paths = extractPastePathsFromText(text);
 	if (paths?.length === 1 && isPreviewableAttachmentPath(paths[0])) return paths[0];
-	if (paths !== undefined) return undefined;
+	if (paths !== undefined) return extractSplitSingleAttachmentPath(text, paths);
 	return extractWholeTextAttachmentPath(text);
 }
 

@@ -16,9 +16,11 @@ ENV PATH="/root/.cargo/bin:$PATH"
 WORKDIR /repo
 COPY . .
 
-# Install dependencies, build native addon, and link globally
+# Install dependencies, build native addon, build the gitignored CLI bundle the
+# `bin` entry points at, then link globally
 RUN bun install --frozen-lockfile
 RUN bun --cwd=packages/natives run build
+RUN bun --cwd=packages/coding-agent run gen:bundle
 RUN cd packages/coding-agent && bun link
 
 # Verify

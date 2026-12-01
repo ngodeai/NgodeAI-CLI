@@ -341,11 +341,14 @@ describe("setup wizard mouse routing", () => {
 			const frame = component.render(80);
 			const row = frame.findIndex(line => line.includes("MARKER-ROW"));
 			expect(row).toBeGreaterThan(0);
-			const indent = /^ */.exec(frame[row])?.[0].length ?? 0;
-			expect(indent).toBeGreaterThan(0);
+			// The card frames the body, so the marker text starts after the card's
+			// left offset, its border, and the scene margin — locate it in the
+			// painted row instead of assuming the body starts at column 0.
+			const markerCol = Bun.stripANSI(frame[row]).indexOf("MARKER-ROW");
+			expect(markerCol).toBeGreaterThan(0);
 			// SGR reports are 1-based; two columns into the marker text.
-			component.handleInput(`\x1b[<35;${indent + 3};${row + 1}M`);
-			component.handleInput(`\x1b[<0;${indent + 3};${row + 1}M`);
+			component.handleInput(`\x1b[<35;${markerCol + 3};${row + 1}M`);
+			component.handleInput(`\x1b[<0;${markerCol + 3};${row + 1}M`);
 			component.handleInput("\x1b[<64;1;1M"); // wheel forwards regardless of pointer position
 			expect(routed.slice(0, 2)).toEqual([
 				{ kind: "motion", line: 0, col: 2 },
@@ -420,12 +423,28 @@ describe("setup wizard short terminals", () => {
 		component.handleInput("\r"); // splash → scene
 		const nowSpy = skipDissolve();
 		try {
-			const frame = component.render(80).map(line => Bun.stripANSI(line));
-			expect(frame.length).toBe(24);
-			expect(frame.some(line => line.trimStart().startsWith(theme.nav.cursor))).toBe(true);
-			for (const label of ["Match terminal", "Titanium", "Light", "Colorblind colors", "ANSI-safe", "Browse all"]) {
-				expect(frame.some(line => line.includes(label))).toBe(true);
+			// The card frames the body, so a selection row opens with the card
+			// border and the scene margin instead of the cursor at column 0. The
+			// list window is one row tall on a 24-row terminal, so walk the whole
+			// curated set: every choice must stay reachable and painted under the
+			// cursor rather than clipped off the card.
+			const labels = ["Match terminal", "Titanium", "Light", "Colorblind colors", "ANSI-safe", "Browse all"];
+			const selected: string[] = [];
+			for (let step = 0; step < labels.length; step++) {
+				const frame = component.render(80).map(line => Bun.stripANSI(line));
+				expect(frame.length).toBe(24);
+				const cursorRow = frame.find(line => line.replace(/^\s*[│▪]\s*/, "").startsWith(theme.nav.cursor));
+				expect(cursorRow).toBeDefined();
+				const text = cursorRow!
+					.replace(/^\s*[│▪]\s*/, "")
+					.slice(theme.nav.cursor.length)
+					.trimStart();
+				const label = labels.find(candidate => text.startsWith(candidate));
+				expect(label).toBeDefined();
+				selected.push(label!);
+				component.handleInput("\x1b[B");
 			}
+			expect([...new Set(selected)].sort()).toEqual([...labels].sort());
 		} finally {
 			nowSpy.mockRestore();
 			component.dispose();

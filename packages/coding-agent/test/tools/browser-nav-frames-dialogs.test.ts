@@ -628,5 +628,8 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser navigation, frames, dialogs, and t
 		} finally {
 			slow.stop(true);
 		}
-	}, 30_000);
+		// Two runs and an open, each with its own 30s internal deadline: on a loaded CI runner the
+		// cancelled run's teardown (stopping a navigation that never answers) plus the follow-up run
+		// outlast a 30s budget and the failure surfaces only as a bare test timeout.
+	}, 60_000);
 });

@@ -2,6 +2,13 @@
 
 All notable changes to `@ngodeai/tui` will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Sub-micro per-token rates in the model browser rendered as `$0`.** A rate below a millionth per million tokens now prints its real digits instead of rounding to free.
+- **The `Artificial Decisions` settings group was unregistered**, so `decisions.*` settings were absent from `/settings`.
+
 ## [1.0.9] - 2026-11-18
 
 ### Added
