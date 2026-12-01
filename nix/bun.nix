@@ -601,6 +601,22 @@
     url = "https://registry.npmjs.org/@napi-rs/wasm-tools/-/wasm-tools-1.1.0.tgz";
     hash = "sha512-VjHyKEqXAwYZK+HY7iJctYvRm3TFEbaQxeZwvAG1QRkoo1a39phMY8J6x9tUEqJI03W6MysB8F2jacI6wvcx+w==";
   };
+  "@ngodeai/agent-core" = copyPathToStore ../packages/agent;
+  "@ngodeai/ai" = copyPathToStore ../packages/ai;
+  "@ngodeai/browser-relay" = copyPathToStore ../packages/browser-relay;
+  "@ngodeai/catalog" = copyPathToStore ../packages/catalog;
+  "@ngodeai/coding-agent" = copyPathToStore ../packages/coding-agent;
+  "@ngodeai/collab-web" = copyPathToStore ../packages/collab-web;
+  "@ngodeai/metaharness" = copyPathToStore ../packages/metaharness;
+  "@ngodeai/mnemopi" = copyPathToStore ../packages/mnemopi;
+  "@ngodeai/natives" = copyPathToStore ../packages/natives;
+  "@ngodeai/ngodetype" = copyPathToStore ../packages/ngodetype;
+  "@ngodeai/snapcompact" = copyPathToStore ../packages/snapcompact;
+  "@ngodeai/stats" = copyPathToStore ../packages/stats;
+  "@ngodeai/tui" = copyPathToStore ../packages/tui;
+  "@ngodeai/typescript-edit-benchmark" = copyPathToStore ../packages/typescript-edit-benchmark;
+  "@ngodeai/utils" = copyPathToStore ../packages/utils;
+  "@ngodeai/wire" = copyPathToStore ../packages/wire;
   "@octokit/auth-token@6.0.0" = fetchurl {
     url = "https://registry.npmjs.org/@octokit/auth-token/-/auth-token-6.0.0.tgz";
     hash = "sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==";
@@ -657,22 +673,6 @@
     url = "https://registry.npmjs.org/@octokit/types/-/types-18.0.0.tgz";
     hash = "sha512-l6bAF43PNxkJp6g+W4PjoUSSkxHomXw2nOum5CTftJz1NlV3vu93NImgOYtLf6CbBUb5j+fiuzW0PPQ5JTSvZA==";
   };
-  "@ngodeai/browser-relay" = copyPathToStore ../packages/browser-relay;
-  "@ngodeai/collab-web" = copyPathToStore ../packages/collab-web;
-  "@ngodeai/stats" = copyPathToStore ../packages/stats;
-  "@ngodeai/ngodetype" = copyPathToStore ../packages/ngodetype;
-  "@ngodeai/agent-core" = copyPathToStore ../packages/agent;
-  "@ngodeai/ai" = copyPathToStore ../packages/ai;
-  "@ngodeai/catalog" = copyPathToStore ../packages/catalog;
-  "@ngodeai/coding-agent" = copyPathToStore ../packages/coding-agent;
-  "@ngodeai/metaharness" = copyPathToStore ../packages/metaharness;
-  "@ngodeai/mnemopi" = copyPathToStore ../packages/mnemopi;
-  "@ngodeai/natives" = copyPathToStore ../packages/natives;
-  "@ngodeai/tui" = copyPathToStore ../packages/tui;
-  "@ngodeai/utils" = copyPathToStore ../packages/utils;
-  "@ngodeai/wire" = copyPathToStore ../packages/wire;
-  "@ngodeai/snapcompact" = copyPathToStore ../packages/snapcompact;
-  "@ngodeai/typescript-edit-benchmark" = copyPathToStore ../packages/typescript-edit-benchmark;
   "@opentelemetry/api-logs@0.220.0" = fetchurl {
     url = "https://registry.npmjs.org/@opentelemetry/api-logs/-/api-logs-0.220.0.tgz";
     hash = "sha512-CmVa4ImJ+ynfrPMNaAXHET6Bhb44SwzmfyVJFq9ni2jgXJR/l7C6gfVFddNmHP+ZOkP9cf4f9DBe68qVLTHc9w==";
@@ -1873,6 +1873,7 @@
     url = "https://registry.npmjs.org/nanoid/-/nanoid-3.3.19.tgz";
     hash = "sha512-Y2tUNy4ouw6tq5oDSKeQYGOyhkUBhNOcGV/02KC+6kd9eDGqdZd++mjMiIDilrBYvjEnCYvVtsuHCuP+okSfug==";
   };
+  "ngodebot-web" = copyPathToStore ../python/ngodebot/web;
   "node-releases@2.0.56" = fetchurl {
     url = "https://registry.npmjs.org/node-releases/-/node-releases-2.0.56.tgz";
     hash = "sha512-x0InOIyzgdk+eyaWaRJFH5snEtiImgBgblZ2CyPrLmqqcuMQkEvcDPHbzqbD8eDsSeJbVOjn+crzyzHaM4D+/A==";
@@ -2001,7 +2002,6 @@
     url = "https://registry.npmjs.org/roarr/-/roarr-2.15.4.tgz";
     hash = "sha512-CHhPh+UNHD2GTXNYhPWLnU8ONHdI+5DI+4EYIAOaiD63rHeYlZvyh8P+in5999TTSFgUYuKUAjzRI4mdh/p+2A==";
   };
-  "ngodebot-web" = copyPathToStore ../python/ngodebot/web;
   "rolldown@1.2.9" = fetchurl {
     url = "https://registry.npmjs.org/rolldown/-/rolldown-1.2.9.tgz";
     hash = "sha512-hx/Pv0N1haXRb11qkfnK5MXB/iqr7i0yjWQqmO9uHqZpBgQSqzc8UsSnEpalsh+j1I8qQ2CkXAkJC8Br3dKSlg==";
