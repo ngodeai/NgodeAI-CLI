@@ -169,6 +169,9 @@ llvm_darwin_tools_repository = _llvm_tools_repository(
         "llvm-libtool-darwin",
         "llvm-nm",
         "llvm-objcopy",
+        # Reads Mach-O load commands: the release job's bridge check uses it to
+        # prove the darwin arm64 addon links neither libswift nor FoundationModels.
+        "llvm-objdump",
         "llvm-ranlib",
         "llvm-strip",
     ],
