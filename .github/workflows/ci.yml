@@ -553,11 +553,14 @@ jobs:
               grep -aqF NgodeAppleFm "$addon" ||
                  { echo "::error::Darwin arm64 addon was built without the Apple Foundation Models bridge"; exit 1; }
               # The runner has no LLVM on PATH; the toolchain the addon was linked with is fetched by Bazel,
-              # so read the load commands with that exact binary.
-              objdump="$(bazelisk --bazelrc="${{ steps.cache.outputs.rc }}" cquery --output=files @llvm_darwin_tools//:bin/llvm-objdump 2>"$RUNNER_TEMP/objdump.err")" || {
+              # so read the load commands with that exact binary. cquery reports paths relative to the
+              # execution root, which is where external repos live.
+              execroot="$(bazelisk --bazelrc="${{ steps.cache.outputs.rc }}" info execution_root)"
+              rel="$(bazelisk --bazelrc="${{ steps.cache.outputs.rc }}" cquery --output=files @llvm_darwin_tools//:bin/llvm-objdump 2>"$RUNNER_TEMP/objdump.err")" || {
                  cat "$RUNNER_TEMP/objdump.err"
                  exit 1
               }
+              case "$rel" in /*) objdump="$rel" ;; *) objdump="$execroot/$rel" ;; esac
               dylibs="$("$objdump" --macho --dylibs-used "$addon")"
               if grep -E 'libswift|FoundationModels' <<< "$dylibs"; then
                  echo "::error::Darwin arm64 addon links the Swift runtime or FoundationModels directly"; exit 1
