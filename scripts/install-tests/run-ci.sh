@@ -208,7 +208,16 @@ mkdir -p "$TARBALL_APP_DIR"
 		require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));
 	"
 
-   bun add "$utils_tgz" "$wire_tgz" "$ngodetype_tgz" "$natives_tgz" "$catalog_tgz" "$ai_tgz" "$mnemopi_tgz" "$snapcompact_tgz" "$agent_tgz" "$tui_tgz" "$stats_tgz" "$coding_agent_tgz" "$collab_web_tgz"
+   # These tarballs pull their own dependencies from the registry, so the run depends on npm's CDN being
+   # consistent. It is not: a version can be listed while its tarball 404s for a while (seen on
+   # @babel/helper-*), which failed this smoke with a resolution error that had nothing to do with the
+   # packages under test. Retry, as the install action already does for `bun install`.
+   for attempt in 1 2 3; do
+      bun add "$utils_tgz" "$wire_tgz" "$ngodetype_tgz" "$natives_tgz" "$catalog_tgz" "$ai_tgz" "$mnemopi_tgz" "$snapcompact_tgz" "$agent_tgz" "$tui_tgz" "$stats_tgz" "$coding_agent_tgz" "$collab_web_tgz" && break
+      [ "$attempt" -lt 3 ] || exit 1
+      echo "bun add failed (attempt $attempt); retrying after a registry hiccup"
+      sleep $((attempt * 10))
+   done
    # The platform leaf must arrive through the core's optionalDependencies +
    # override, not as a direct dependency — assert it landed before smoking so a
    # resolution regression is distinguishable from a runtime loader bug.
