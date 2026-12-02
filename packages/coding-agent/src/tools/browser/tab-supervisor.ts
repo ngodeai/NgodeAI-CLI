@@ -2029,11 +2029,13 @@ async function recycleTimedOutWorkerTab(
 	timeoutMs: number,
 	opts: { recover?: boolean } = {},
 ): Promise<boolean> {
-	// Same deadline carry-over as acquireTabImpl: the inline-fallback retry
-	// must not restart the recycle's init budget.
-	const startedAt = performance.now();
+	// The init budget starts after the teardown: `terminate()` waits for the old worker to exit, and charging
+	// that wait to the new worker's init left only the caller's grace for a re-adoption, so a slow terminate
+	// (a loaded runner, a big page) made the re-adoption time out and release a tab it could have kept. The
+	// inline-fallback carry-over below still holds, because it measures from this same start.
 	const oldWorker = tab.worker;
 	await oldWorker.terminate().catch(() => undefined);
+	const startedAt = performance.now();
 	const browserWSEndpoint = tab.browser.browser.wsEndpoint();
 	if (!browserWSEndpoint) throw new ToolError("Browser websocket endpoint is unavailable");
 	const payload: WorkerInitPayload = {

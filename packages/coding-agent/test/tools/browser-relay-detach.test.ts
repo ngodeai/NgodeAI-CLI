@@ -434,18 +434,15 @@ describe("relay tabs Chrome detaches ngodeai from", () => {
 			await invoke({ action: "run", code: 'await tab.emulate({ userAgent: "ngode-detach-test" });', timeout: 10 });
 			const tab = getTab(name);
 			if (tab?.backend !== "worker") throw new Error("expected a worker tab");
-			// Hold the re-adoption so it finishes after the call's budget but inside its grace window. The outcome is
-			// deterministic, not a guess at a race: `recoverWorkerTab` gives the re-adoption `timeoutMs + GRACE_MS`
-			// (1000 + 750 ms) and `remainingMs` is computed from the same clock, so any hold in (1000, 1750) spends
-			// the budget and still re-adopts. Holding the whole budget left only the 750 ms grace, which a loaded
-			// runner blew, and the tab was released instead of re-adopted. Real time throughout: the re-adoption's
-			// own init deadline reads the same clock, so a faked one would fail it.
+			// Hold the re-adoption for the call's whole budget once the detached worker is gone, so the call's own
+			// budget is spent by the time the tab is re-adopted. Real time: the re-adoption's init deadline reads the
+			// same clock, so a faked one would fail it; `recycleTimedOutWorkerTab` starts that deadline after this
+			// terminate, so the hold spends the call's budget without eating the re-adoption's.
 			const budgetMs = 1_000;
-			const holdMs = 1_200;
 			const terminate = tab.worker.terminate.bind(tab.worker);
 			const held = spyOn(tab.worker, "terminate").mockImplementation(async () => {
 				await terminate();
-				await Bun.sleep(holdMs);
+				await Bun.sleep(budgetMs);
 			});
 			try {
 				const reapplying = ext.nextSend("Network.setUserAgentOverride");
