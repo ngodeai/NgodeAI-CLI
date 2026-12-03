@@ -262,16 +262,24 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("relay tab ownership", () => {
 	}, 60_000);
 
 	it("opens a default tab in the browser of the tab ngodeai used last, not the first selected one", async () => {
-		const secondHello = Promise.withResolvers<void>();
-		let hellos = 0;
-		const fixture = await launchRelayFixture(message => {
-			if (message === "extension connected" && ++hellos === 2) secondHello.resolve();
+		// Wait for the second browser's own hello by instance id. Counting hello messages is wrong: the first
+		// browser's extension reconnects under load, and its hello then passes for the second browser's, so the
+		// page is created before the relay knows that browser and the acquire times out waiting for its target.
+		const secondInstance = Promise.withResolvers<void>();
+		let firstInstance: string | undefined;
+		const fixture = await launchRelayFixture((message, data) => {
+			if (message !== "extension connected") return;
+			const instanceId = typeof data?.instanceId === "string" ? data.instanceId : undefined;
+			if (!instanceId) return;
+			if (firstInstance === undefined) firstInstance = instanceId;
+			else if (instanceId !== firstInstance) secondInstance.resolve();
 		});
 		// The first browser shows the first selected tab, which a new tab would otherwise follow.
 		const human = await fixture.browser.newPage();
 		await human.goto(`${fixture.origin}/human`);
 		await human.bringToFront();
 		const relay = await acquireBrowser({ kind: "relay", cdpUrl: fixture.cdpUrl }, { cwd: process.cwd() });
+		if (!("browser" in relay)) throw new Error("Expected relay Chromium connection");
 		const names = [
 			`relay-near-human-${process.pid}`,
 			`relay-near-other-${process.pid}`,
@@ -284,7 +292,7 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("relay tab ownership", () => {
 			const inFirst = await acquireTab(names[0]!, relay, { target: "Human sentinel", timeoutMs: 15_000 });
 			const other = await fixture.launchBrowser();
 			// The relay announces a browser's tabs to connected clients only as they change after its hello.
-			await secondHello.promise;
+			await secondInstance.promise;
 			await (await other.browser.newPage()).goto(`${fixture.origin}/first`);
 			const inSecond = await acquireTab(names[1]!, relay, { target: "First", timeoutMs: 15_000 });
 			expect(browserOf(inSecond.tab.targetId)).not.toBe(browserOf(inFirst.tab.targetId));
