@@ -9,7 +9,12 @@ import * as path from "node:path";
 import { TempDir } from "@ngodeai/utils";
 import { startDaemonBrokerFromEnvironment } from "../../src/launch/broker";
 import { createDaemonBrokerClient } from "../../src/launch/client";
-import { DAEMON_IDLE_GRACE_ENV, DAEMON_PROJECT_DIR_ENV, DAEMON_RUNTIME_DIR_ENV } from "../../src/launch/protocol";
+import {
+	DAEMON_IDLE_GRACE_ENV,
+	DAEMON_PROJECT_DIR_ENV,
+	DAEMON_RUNTIME_DIR_ENV,
+	type DaemonRpcResult,
+} from "../../src/launch/protocol";
 
 function restoreEnv(name: string, value: string | undefined): void {
 	if (value === undefined) delete process.env[name];
@@ -52,7 +57,21 @@ describe.skipIf(process.platform === "win32")("daemon broker runtime dir loss", 
 			await broker;
 
 			// The same client reconnects: it recreates the token, spawns a fresh broker, and is served.
-			const ping = await client.request({ op: "ping" });
+			// Retry the ping: the broker's exit and the client's close event are not ordered, so a request
+			// issued in that window can be written into the dead socket and rejected with "connection
+			// closed". The client reconnects on its next request (as the CLI's own reconnect loop does), so
+			// the contract is that a request after the window is served — not that no request ever sees it.
+			const deadline = Date.now() + 5_000;
+			const pingOnce = (): Promise<DaemonRpcResult | Error> =>
+				client
+					.request({ op: "ping" })
+					.catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+			let ping = await pingOnce();
+			while (ping instanceof Error && Date.now() < deadline) {
+				await Bun.sleep(50);
+				ping = await pingOnce();
+			}
+			if (ping instanceof Error) throw ping;
 			if (ping.op !== "ping") throw new Error(`unexpected daemon result ${ping.op}`);
 			expect(ping.projectDir).toBe(client.projectDir);
 		} finally {
