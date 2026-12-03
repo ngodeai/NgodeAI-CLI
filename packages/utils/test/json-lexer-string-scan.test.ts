@@ -1,22 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
-import { JsonLexer, QUOTE } from "@ngodeai/utils/json-lexer";
+import { JsonLexer, QUOTE, type JsonStringProgress } from "@ngodeai/utils/json-lexer";
 import { parseStreamingJson } from "@ngodeai/utils/json-parse";
 
 afterEach(() => {
 	vi.restoreAllMocks();
 });
-
-/** Best-of-5 wall time to lex `units` copies of `unit` as one string, `runs` times. */
-function lexCost(unit: string, units: number, runs: number): number {
-	const src = `"${unit.repeat(units)}"`;
-	let best = Number.POSITIVE_INFINITY;
-	for (let trial = 0; trial < 5; trial++) {
-		const start = performance.now();
-		for (let run = 0; run < runs; run++) new JsonLexer(src, "strict").string(QUOTE);
-		best = Math.min(best, performance.now() - start);
-	}
-	return best;
-}
 
 /** `indexOf` calls made while running `fn`, by searched needle. */
 function countSearches(fn: () => void): string[] {
@@ -70,17 +58,22 @@ describe("JsonLexer string scan", () => {
 	});
 
 	it("keeps escape-dense strings linear", () => {
-		// Equal total work at two sizes: 64 lexes of 2K units vs 8 lexes of 16K.
-		// A linear scan costs about the same (ratio ~1); one that re-searches the
-		// rest of the input per escape pays ~8x more on the long string (~5.5x
-		// measured on the quadratic revision of this scan).
+		// 16 384 adjacent escapes. The bulk scan must reach the closing quote once
+		// and reuse it; a scan that re-searches the remaining input per escape makes
+		// one call per escape (~5.5x the work), which is what stalled streaming
+		// re-lexes of escape-heavy payloads. Counted rather than timed: the wall-clock
+		// ratio this asserted before (linear ~1, quadratic ~5.5) read 3.04 against a
+		// limit of 3 on a loaded 4-core CI runner and failed without a regression.
 		const unit = "a\\\\";
-		const ratio = lexCost(unit, 16_384, 8) / lexCost(unit, 2_048, 64);
-		expect(ratio).toBeLessThan(3);
+		const units = 16_384;
+		const src = `"${unit.repeat(units)}"`;
+		let progress: JsonStringProgress | undefined;
+		const searches = countSearches(() => {
+			progress = new JsonLexer(src, "strict").string(QUOTE);
+		});
 
-		const progress = new JsonLexer(`"${unit.repeat(4)}"`, "strict").string(QUOTE);
-		expect(progress.complete).toBe(true);
-		expect(progress.value).toBe("a\\".repeat(4));
+		expect(searches.filter(needle => needle === '"').length).toBeLessThan(16);
+		expect(progress).toEqual({ value: "a\\".repeat(units), complete: true, stableLen: units * 2 });
 	});
 
 	it("does not re-search a distant closing quote after every mixed escape", () => {

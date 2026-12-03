@@ -59,3 +59,17 @@ filegroup(
         ":natives-darwin-x64-baseline",
     ],
 )
+
+# CI gate for the darwin arm64 addon: it must link neither the Swift runtime nor
+# FoundationModels. The bridge ships as a separate embedded dylib, and a linked
+# Swift runtime crashes the addon on load on older macOS. The report is a
+# genrule so Bazel resolves the toolchain binary's path: the workflow used to
+# join `cquery --output=files` onto `info execution_root` and got a path that
+# did not exist on the runner (run 46934113277, exit 127).
+genrule(
+    name = "darwin-arm64-linked-dylibs",
+    srcs = [":natives-darwin-arm64"],
+    tools = ["@llvm_darwin_tools//:bin/llvm-objdump"],
+    outs = ["darwin-arm64-linked-dylibs.txt"],
+    cmd = "$(location @llvm_darwin_tools//:bin/llvm-objdump) --macho --dylibs-used $(location :natives-darwin-arm64) > $@",
+)
