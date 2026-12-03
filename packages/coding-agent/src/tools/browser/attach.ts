@@ -447,7 +447,10 @@ const FRAME_READY_POLL_MS = 120;
 const RELAY_JSON_TIMEOUT_MS = 3_000;
 const RELAY_VISIBILITY_TIMEOUT_MS = 1_000;
 // A tab opened outside ngodeai reaches the relay's /json, and gets its URL, a few ms after Chrome reports it created.
-const RELAY_MATCH_SETTLE_MS = 2_000;
+// 2 s was tuned on an idle machine; a loaded CI runner (4 chunks of browser tests on 4 cores) pushed the same
+// extension → relay → /json round trip past it, so an acquire of a just-opened tab failed with "No page target
+// matched". The window only delays the mismatch error, never a successful match.
+const RELAY_MATCH_SETTLE_MS = 4_000;
 const RELAY_MATCH_POLL_MS = 100;
 
 async function abortable<T>(signal: AbortSignal | undefined, operation: () => Promise<T>): Promise<T> {
