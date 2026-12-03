@@ -1189,10 +1189,11 @@ async function recoverWorkerTab(
 		if (tab.worker.mode === "inline") return await killTab(reason);
 		return await recycleTimedOutWorkerTab(tab, timeoutMs + GRACE_MS, { recover: opts.recover });
 	} catch (recycleError) {
-		logger.warn("Failed to recycle browser tab worker; killing tab", {
-			error: recycleError instanceof Error ? recycleError.message : String(recycleError),
-		});
-		return await killTab(opts.failedReason ?? "Browser tab worker recovery failed; tab killed");
+		const cause = recycleError instanceof Error ? recycleError.message : String(recycleError);
+		logger.warn("Failed to recycle browser tab worker; killing tab", { error: cause });
+		// The cause decides the fix (a refused attach, a worker that will not start, a page that will not
+		// load), so report it instead of only the generic release explanation.
+		return await killTab(`${opts.failedReason ?? "Browser tab worker recovery failed; tab killed"} (${cause})`);
 	}
 }
 
