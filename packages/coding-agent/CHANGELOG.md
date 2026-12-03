@@ -8,7 +8,6 @@ All notable changes to NgodeAI CLI will be documented in this file.
 
 - **A tab Chrome detached could be released instead of re-adopted.** The replacement worker's init deadline started before the old worker's teardown, so a slow teardown spent the budget the init needed; on a loaded machine the re-adoption timed out and closed a tab it could have kept. The deadline now starts after the teardown.
 - **A re-adoption that failed said only why it might have.** The release message now includes the actual cause (a refused attach, a worker that would not start, a page that would not load).
-- **Adopting a tab opened outside ngodeai could fail with "No page target matched".** The window in which a just-opened tab may still reach the relay's page list was tuned for an idle machine; under load the round trip overran it. The window is now 4 s and only delays the mismatch error, never a successful match.
 - **Default model selection ignored availability order.** Picking a startup default ranked every provider's default by priority, so an account default (e.g. a signed-in Devin model) lost to another provider's bundled default. The first available default now wins, ranked only against models sharing its id.
 - **`ngodeai update` via mise targeted a repository that does not exist.** The tool id is `github:ngodeai/NgodeAI-CLI` again.
 - **WebMCP was never available in the bundled browser.** The launch flags carried only the pre-shipment `WebMCPTesting` alias; the shipped `WebMCP` feature is now enabled too.
