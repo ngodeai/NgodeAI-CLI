@@ -432,21 +432,31 @@ describe("relay tabs Chrome detaches ngodeai from", () => {
 		async () => {
 			const ext = await openRelayTab();
 			await invoke({ action: "run", code: 'await tab.emulate({ userAgent: "ngode-detach-test" });', timeout: 10 });
-			// A 10 ms budget is spent by the detach round trip plus the re-adoption itself, so the retry
-			// decision is deterministic without holding any clock: re-adopting a page always outlasts 10 ms.
-			// The re-adoption keeps its own `timeoutMs + GRACE_MS` window, which the test above already
-			// proves sufficient; an earlier version held the teardown for the whole budget instead and left
-			// the re-adoption only the 750 ms grace, so a loaded runner released the tab.
-			const budgetMs = 10;
-			const reapplying = ext.nextSend("Network.setUserAgentOverride");
-			const next = runInTab(name, { code: readMark.code, timeoutMs: budgetMs, session: tool }).catch(
-				(error: unknown) => error,
-			);
-			await reapplying;
-			await ext.chromeDetach("target_closed");
-			const failure = String(await next);
-			expect(failure).toContain("before this call, so its code did not run");
-			expect(failure).toContain(`used up this call's ${budgetMs}ms budget, so the call was not run again`);
+			// Spend the call's budget in the teardown, so the retry decision is settled while the re-adoption
+			// keeps its own `timeoutMs + GRACE_MS` window (5.75 s here). A 10 ms budget made that window
+			// 760 ms, which a loaded runner blew: the tab was released instead of re-adopted and the budget
+			// branch never ran. Real time because the code under test measures it with `performance.now()`.
+			const budgetMs = 5_000;
+			const tab = getTab(name);
+			if (tab?.backend !== "worker") throw new Error("expected a worker tab");
+			const terminate = tab.worker.terminate.bind(tab.worker);
+			const held = spyOn(tab.worker, "terminate").mockImplementation(async () => {
+				await terminate();
+				await Bun.sleep(budgetMs + 500);
+			});
+			try {
+				const reapplying = ext.nextSend("Network.setUserAgentOverride");
+				const next = runInTab(name, { code: readMark.code, timeoutMs: budgetMs, session: tool }).catch(
+					(error: unknown) => error,
+				);
+				await reapplying;
+				await ext.chromeDetach("target_closed");
+				const failure = String(await next);
+				expect(failure).toContain("before this call, so its code did not run");
+				expect(failure).toContain(`used up this call's ${budgetMs}ms budget, so the call was not run again`);
+			} finally {
+				held.mockRestore();
+			}
 			expect((await invoke(readMark)).value).toBe("kept");
 		},
 		60_000,
