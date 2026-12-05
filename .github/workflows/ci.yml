@@ -1147,6 +1147,8 @@ jobs:
          needs.release_smoke.result == 'success' &&
          needs.release_github.result == 'success' }}
       needs: [release_metadata, release_gate, release_binary, release_smoke, release_github]
+      outputs:
+         uploaded: ${{ steps.upload.outputs.uploaded }}
       runs-on: ubuntu-22.04
       # `id-token: write` lets the upload mint the GitHub OIDC token (audience
       # build.stencil.so) the service authenticates the publisher with.
@@ -1164,7 +1166,18 @@ jobs:
               merge-multiple: true
          # Dependency-free script (bun APIs + curl), so no `bun install`.
          - name: Publish to build.stencil.so
-           run: bun scripts/ci-build-upload.ts "${{ needs.release_metadata.outputs.release-tag }}" packages/coding-agent/binaries/ngodeai-*
+           id: upload
+           run: |
+              url="${BUILD_URL:-https://build.ngodeai.net}"
+              host="${url#*://}"
+              host="${host%%[:/]*}"
+              if ! getent hosts "$host" >/dev/null 2>&1; then
+                echo "::notice title=Build service upload::Build service host '$host' does not resolve; skipping upload."
+                echo "uploaded=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              bun scripts/ci-build-upload.ts "${{ needs.release_metadata.outputs.release-tag }}" packages/coding-agent/binaries/ngodeai-*
+              echo "uploaded=true" >> "$GITHUB_OUTPUT"
 
    release_npm:
       name: Publish to npm
@@ -1239,7 +1252,8 @@ jobs:
       name: Update Homebrew tap
       if: ${{ needs.release_metadata.outputs.is-release == 'true' && !cancelled() &&
          needs.release_metadata.outputs.channel != 'canary' &&
-         needs.release_build.result == 'success' }}
+         needs.release_build.result == 'success' &&
+         needs.release_build.outputs.uploaded == 'true' }}
       needs: [release_metadata, release_build]
       runs-on: ubuntu-22.04
       env:

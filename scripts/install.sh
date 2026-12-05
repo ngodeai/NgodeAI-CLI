@@ -18,7 +18,8 @@ set -e
 REPO="ngodeai/NgodeAI-CLI"
 PACKAGE="@ngodeai/coding-agent"
 INSTALL_DIR="${PI_INSTALL_DIR:-$HOME/.local/bin}"
-BUILD_URL="${PI_BUILD_URL:-https://build.stencil.so}"
+EXPLICIT_BUILD_URL="${NGODEAI_BUILD_URL:-${PI_BUILD_URL:-}}"
+BUILD_URL="${EXPLICIT_BUILD_URL:-https://build.ngodeai.net}"
 while [ "${BUILD_URL%/}" != "$BUILD_URL" ]; do
     BUILD_URL="${BUILD_URL%/}"
 done
@@ -289,24 +290,44 @@ install_binary() {
         echo "Fetching latest release..."
         API_URL="${BUILD_URL}/api/products/ngodeai/latest/${TARGET}?channel=stable"
     fi
-    if ! BUILD_JSON=$(curl -fsSL --connect-timeout 10 --max-time 60 "$API_URL"); then
+    if BUILD_JSON=$(curl -fsSL --connect-timeout 10 --max-time 60 "$API_URL" 2>/dev/null); then
+        BUILD_JSON=$(printf '%s' "$BUILD_JSON" | tr -d '\r\n')
+        VERSION=$(printf '%s\n' "$BUILD_JSON" | json_string version)
+        FILE_JSON=$(printf '%s\n' "$BUILD_JSON" | json_file_object)
+        BINARY=$(printf '%s\n' "$FILE_JSON" | json_string name)
+        EXPECTED_SHA256=$(printf '%s\n' "$FILE_JSON" | json_string sha256)
+        # Go's JSON encoder writes `&` in the presigned URL as \u0026.
+        DOWNLOAD_URL=$(printf '%s\n' "$BUILD_JSON" | json_string download | sed 's/\\u0026/\&/g')
+        if [ -z "$VERSION" ] || [ -z "$BINARY" ] || [ -z "$DOWNLOAD_URL" ] ||
+            ! printf '%s\n' "$EXPECTED_SHA256" | grep -Eq '^[0-9a-f]{64}$'; then
+            echo "Unexpected answer from ${API_URL}"
+            exit 1
+        fi
+        echo "Using version: $VERSION"
+    elif [ -n "$EXPLICIT_BUILD_URL" ]; then
         echo "Failed to resolve an ngodeai build for ${TARGET} from ${API_URL}"
         exit 1
+    else
+        ASSET_PLATFORM="$PLATFORM"
+        [ "$PLATFORM" = "macos" ] && ASSET_PLATFORM="darwin"
+        BINARY="ngodeai-${ASSET_PLATFORM}-${ARCH}"
+        if [ -n "$REF" ]; then
+            GH_BASE="https://github.com/${REPO}/releases/download/${REF}"
+        else
+            GH_BASE="https://github.com/${REPO}/releases/latest/download"
+        fi
+        DOWNLOAD_URL="${GH_BASE}/${BINARY}"
+        SUMS_URL="${GH_BASE}/SHA256SUMS.txt"
+        if ! SUMS_BODY=$(curl -fsSL --connect-timeout 10 --max-time 60 "$SUMS_URL"); then
+            echo "Failed to resolve an ngodeai build for ${TARGET} from ${API_URL} or ${SUMS_URL}"
+            exit 1
+        fi
+        EXPECTED_SHA256=$(printf '%s\n' "$SUMS_BODY" | awk -v name="$BINARY" '$2 == name { print $1; exit }')
+        if ! printf '%s\n' "$EXPECTED_SHA256" | grep -Eq '^[0-9a-f]{64}$'; then
+            echo "Checksum for ${BINARY} not found in ${SUMS_URL}"
+            exit 1
+        fi
     fi
-    BUILD_JSON=$(printf '%s' "$BUILD_JSON" | tr -d '\r\n')
-
-    VERSION=$(printf '%s\n' "$BUILD_JSON" | json_string version)
-    FILE_JSON=$(printf '%s\n' "$BUILD_JSON" | json_file_object)
-    BINARY=$(printf '%s\n' "$FILE_JSON" | json_string name)
-    EXPECTED_SHA256=$(printf '%s\n' "$FILE_JSON" | json_string sha256)
-    # Go's JSON encoder writes `&` in the presigned URL as \u0026.
-    DOWNLOAD_URL=$(printf '%s\n' "$BUILD_JSON" | json_string download | sed 's/\\u0026/\&/g')
-    if [ -z "$VERSION" ] || [ -z "$BINARY" ] || [ -z "$DOWNLOAD_URL" ] ||
-        ! printf '%s\n' "$EXPECTED_SHA256" | grep -Eq '^[0-9a-f]{64}$'; then
-        echo "Unexpected answer from ${API_URL}"
-        exit 1
-    fi
-    echo "Using version: $VERSION"
 
     mkdir -p "$INSTALL_DIR"
     # Download next to the destination and move it into place only once the
