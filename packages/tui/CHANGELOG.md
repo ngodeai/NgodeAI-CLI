@@ -1,8 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
 All notable changes to `@ngodeai/tui` will be documented in this file.
 
-## [Unreleased]
+## [1.0.10] - 2026-12-05
 
 ### Fixed
 
@@ -23,4 +25,5 @@ All notable changes to `@ngodeai/tui` will be documented in this file.
 ## [1.0.0] - 2026-10-25
 
 ### Added
+
 - Initial production release under NgodeAI.

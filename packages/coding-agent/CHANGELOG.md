@@ -1,8 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
 All notable changes to NgodeAI CLI will be documented in this file.
 
-## [Unreleased]
+## [1.0.10] - 2026-12-05
+
+### Changed
+
+- `scripts/check-branding.ts` no longer reports itself: the guard spells the banned tokens by definition, so its own file is outside the scan.
 
 ### Fixed
 
@@ -16,10 +22,6 @@ All notable changes to NgodeAI CLI will be documented in this file.
 - **Sub-micro per-token rates rendered as `$0`.** Prices below a millionth per million tokens now print their real value instead of rounding to free.
 - **Pasting an image from a Windows folder whose name has a space degraded to text.** The single-path recovery now recognises a path split at the space instead of treating the continuation as a second attachment.
 - **The `decisions.*` settings had no group and were missing from `/settings`.** They now appear under Interaction → Artificial Decisions.
-
-### Changed
-
-- `scripts/check-branding.ts` no longer reports itself: the guard spells the banned tokens by definition, so its own file is outside the scan.
 
 ## [1.0.9] - 2026-11-18
 
