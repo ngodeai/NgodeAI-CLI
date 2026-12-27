@@ -24,9 +24,9 @@ Update _URL, _SHA256 and _SDK together (the SDK directory name is printed by
 extract_pkg.py's "no <member>" error when it changes).
 """
 
-_URL = "https://swcdn.apple.com/content/downloads/53/49/142-50405-A_WOBLDDXP4W/wk3d2yw94ir1jieuddcu9b9tffxrb09bq8/CLTools_macOSNMOS_SDK.pkg"
-_SHA256 = "1eb5196e069ad6e0abde1d750d967b7ea58f5b97f179dbf07aee2d00ca6c813e"
-_SDK = "MacOSX27.2.sdk"
+_URL = "https://swcdn.apple.com/content/downloads/08/36/142-28105-A_F0FG4R1Z8A/izhlhjech0hbdntjjczgxtbxekul3hbw4l/CLTools_macOSNMOS_SDK.pkg"
+_SHA256 = "c83c0a30f02c70b1b36bc0b82aa8216ae8e0fb51fd768ce09072d7a1d4b356ec"
+_SDK = "MacOSX27.3.sdk"
 _EXCLUDES = [
     "System/iOSSupport",
     "System/Library/Perl",
