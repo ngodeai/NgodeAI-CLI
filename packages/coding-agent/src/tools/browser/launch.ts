@@ -41,6 +41,7 @@ import stealthCodecsScript from "../puppeteer/12_stealth_codecs.txt" with { type
 import stealthWorkerScript from "../puppeteer/13_stealth_worker.txt" with { type: "text" };
 import { ToolError } from "@ngodeai/tui/tools/tool-errors";
 import { withDownload } from "../../downloads/activity";
+import { probeCdpResponse } from "./attach";
 
 export const DEFAULT_VIEWPORT = { width: 1365, height: 768, deviceScaleFactor: 1.25 };
 
@@ -222,47 +223,42 @@ export async function loadPuppeteerInWorker(safeDir: string): Promise<typeof Pup
 	return loaded;
 }
 
-/**
- * The debugger websocket `options` dials: given outright, or read from the discovery endpoint puppeteer itself
- * queries. Empty when the answer carries none.
- */
-async function dialedWebSocketUrl(options: ConnectOptions): Promise<string> {
-	if (options.browserWSEndpoint) return options.browserWSEndpoint;
-	if (!options.browserURL) return "";
-	try {
-		const response = await fetch(`${options.browserURL.replace(/\/+$/, "")}/json/version`, {
-			signal: AbortSignal.timeout(2_000),
-		});
-		if (!response.ok) return "";
-		const body: unknown = await response.json();
-		return isRecord(body) && typeof body.webSocketDebuggerUrl === "string" ? body.webSocketDebuggerUrl : "";
-	} catch {
-		return "";
-	}
-}
-
 /** Normalize transport event rejections before they cross browser or worker boundaries. */
 export async function connectPuppeteer(puppeteer: typeof Puppeteer, options: ConnectOptions): Promise<Browser> {
 	try {
 		return await puppeteer.connect(options);
 	} catch (error) {
-		// The WebSocket transports can reject with ErrorEvent rather than Error, and a
-		// handshake failure does not always name the endpoint it dialed (ws reports a
-		// bare "Unexpected server response: <status>"). Name it here, keeping the
-		// original error instance so callers can still recognize timeouts.
+		// The WebSocket transports can reject with ErrorEvent rather than Error.
+		// Its message includes the actual debugger endpoint and handshake failure.
 		const failure =
-			error instanceof Error
-				? error
-				: isRecord(error) && typeof error.message === "string"
-					? new Error(error.message, { cause: error })
-					: toError(error);
-		if (!isPuppeteerTimeout(failure)) {
-			const endpoint = await dialedWebSocketUrl(options);
-			if (endpoint !== "" && !failure.message.includes(endpoint)) {
-				failure.message = `WebSocket connection to '${endpoint}' failed: ${failure.message}`;
-			}
+			!(error instanceof Error) && isRecord(error) && typeof error.message === "string"
+				? new Error(error.message, { cause: error })
+				: toError(error);
+		// Bun's `ws` shim (1.4.4+) rejects a refused upgrade with only "Unexpected server response: <status>";
+		// name the debugger endpoint the way Bun's native WebSocket error does.
+		if (failure.message.startsWith("Unexpected server response: ")) {
+			const endpoint =
+				options.browserWSEndpoint ??
+				(options.browserURL && (await debuggerEndpointOf(options.browserURL))) ??
+				options.browserURL;
+			if (endpoint)
+				throw new Error(`WebSocket connection to '${endpoint}' failed: ${failure.message}`, { cause: failure });
 		}
 		throw failure;
+	}
+}
+
+/** The `webSocketDebuggerUrl` a CDP HTTP endpoint advertises, or undefined when it does not answer with one. */
+async function debuggerEndpointOf(browserURL: string): Promise<string | undefined> {
+	const response = await probeCdpResponse(`${browserURL.replace(/\/+$/, "")}/json/version`, { timeoutMs: 1500 });
+	if (response?.status !== 200) return undefined;
+	try {
+		const parsed: unknown = JSON.parse(response.body);
+		return isRecord(parsed) && typeof parsed.webSocketDebuggerUrl === "string"
+			? parsed.webSocketDebuggerUrl
+			: undefined;
+	} catch {
+		return undefined;
 	}
 }
 

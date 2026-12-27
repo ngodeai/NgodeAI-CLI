@@ -4,6 +4,112 @@
 
 All notable changes to NgodeAI CLI will be documented in this file.
 
+### Added
+
+- `-p --wait-async` (`async.printWake`) lets print mode wait for background jobs it started and wake the same session with each result before exiting.
+- File slash commands with `side: true` frontmatter run as `/btw` side questions in the TUI.
+- `/local` (or `Alt+G`, remappable as `app.local.open`) opens a picker of the session's `local://` files and edits the chosen one in `$VISUAL`/`$EDITOR`; `/local <name>` opens a file directly.
+- `--no-context-files` starts a session without `AGENTS.md`, `CLAUDE.md`, or other context files, including `--add-dir` roots and subagents.
+- `--warn-cost` / `--max-cost` (`session.warnCost` / `session.maxCost`) warn at the first spend and stop sending model requests at the second, subagents included.
+- `grep` supports exclusions: a `path` entry starting with `!` leaves matching files and folders out of the search.
+- `read` shows HEIC, HEIF, and AVIF photos as images when ffmpeg 8.1 or newer is available.
+- `generate_image` can run Factory Droid's image models when one is chosen for the `image` role.
+- The browser relay extension updates in place after a `ngodeai` upgrade, and `browser.open` notes when the installed extension is older.
+
+### Changed
+
+- `wait` and `read proc://` show a running subagent's run time, request count, cost, context fill, and stage.
+- A subagent's result up to 11,500 characters reaches its parent whole instead of as a 5,000-character preview.
+- `read` of PDFs with no extractable text points at the `:page<N>.png` selector; `read doc.pdf:page<N>.png` renders a square page.
+- `/session` lists failed edits by refusal reason, recorded as `details.errorKind` in the session file.
+- `ngodeai usage --json` includes each policy-routed account's priority, reserve, and routing state.
+- `write` keeps a CRLF file's line endings and UTF-8 BOM.
+- Task subagents on shared prompt-cache models share one cache key with same-type siblings.
+
+### Fixed
+
+- Honored `display_name`, `context_window`, and `input_modalities` when a model list nests them under `metadata`.
+- Recovered spilled tool output in sessions without an artifacts directory from the in-memory copy.
+- Release binaries build on Bun 1.4.4 to address the eMudhra intermediate CA trust and Brotli decoder issues.
+- Fixed `bash.gitGuard` treating a finished conflicted rebase as mid-conflict forever.
+- Fixed browser calls right after a click that navigates reaching the page being left.
+- Fixed LSP diagnostics not reflecting external edits to already-open dependencies.
+- Fixed URL `read` line selectors disagreeing with URL `grep` when transport headers are present.
+- Fixed `write` to a SQLite row ignoring declared foreign keys.
+- Fixed pasting a server URL into the `/mcp add` wizard landing in the hidden chat draft.
+- Fixed `ngodeai --from-claude` keeping a synthetic API-error model.
+- Fixed long CJK skill-list previews collapsing early.
+- Fixed browser clicks on shadow-root buttons failing with "blocked: covered by".
+- Fixed `.xlsx` reads rounding numeric-looking text cells and dropping leading zeros.
+- Fixed rc-file aliases leaking into the bash tool's core tools.
+- Fixed a collab room staying half alive after its session moved to a new file.
+- Fixed skill-description compression ignoring the configured `default` model when `modelRoles.smol` is unset.
+- Fixed `models.yml` discovery providers with an `apiKey` showing zero models right after startup.
+- Fixed Anthropic web search sending unsupported `temperature` on the model.
+- Fixed canvas `fillText` stack overflow in the managed headless browser.
+- Fixed LSP references and rename previews listing files deleted since they were opened.
+- Fixed `ngodeai plugin upgrade` on Windows failing with `EPERM` when the installed plugin was a link.
+- Fixed `ngodeai plugin upgrade a@m b@m c@m` skipping targets after the first.
+- Fixed browser `tab.fill()`/`tab.type()` continuing after a timeout.
+- Fixed concurrent archive member writes losing updates.
+- Fixed `tools.approval.<tool>: prompt` asking twice for one `write xd://<tool>` call.
+- Fixed ACP cancellation not waiting for Python kernel interrupt escalation.
+- Google Antigravity, Google, and Google Vertex keep append-only context by default.
+- Fixed LiteLLM `mode: decisions` model groups being offered as chat models.
+- Fixed MCP server `instructions` from `session/new` not reaching the model.
+- Fixed the Windows console title sticking after a JS eval worker or `browser-relay` ran.
+- Fixed Python `eval` reporting unavailable when the first `python` on PATH is broken.
+- Fixed an Anthropic stream cut after `message_start` being reported as a completed-turn failure.
+- Fixed model tags in `/skill:` arguments reaching the model as literal `^` selectors.
+- Fixed resuming anonymized sessions with text tool results crashing.
+- Fixed the mid-run todo nudge going silent after two nudges.
+- xAI web and X searches now run Grok's hosted search.
+- Fixed `/delete` leaving an empty zero-turn session on disk.
+- Idle recap no longer runs when the prior message was not generated.
+- Fixed an extension loading twice when reachable both through a symlink and its target.
+- Fixed `write` refusal in read-only subagents to name the on-disk path of `local://` files.
+- Fixed `wait` claiming a subagent did not reply after its result had already arrived.
+- Fixed Markdown links to unencodable local paths.
+- Fixed the Agent Hub reordering rows while saved subagents loaded.
+- Fixed `ngodeai usage` missing the Codex credit spend cap and rounding fractional credits.
+- Fixed TTSR rule matching scaling quadratically on long tool calls.
+- Fixed `eval` descriptions to state which helpers need `await`.
+- Fixed a classifier refusal ending an Anthropic fallback chain when signed thinking is present.
+- Fixed bash blocking `echo hi; make 2>build.err` and sending `cat > file <<'EOF'` to `read`.
+- Fixed empty-stop retry exhaustion reporting provider usage as filtered output.
+- Fixed automatic compaction committing summaries that increase context.
+- Fixed `/tan` and `/btw` dropping attached images; images leave the composer once started.
+- `/omfg`, `/handoff`, and `/cleanse` refuse drafts with images.
+- Fixed a hashline `PUT` whose body repeats neighboring lines silently deleting range lines.
+- Fixed `ngodeai gc --compress` exiting on Bun 1.3.14 for large pretty-printed artifacts.
+- `/resume` into another session cancels the previous session's background jobs.
+- Fixed models config migration writing `models.yml` world-readable and dropping providers on interruption.
+- Fixed `/memory clear` in one project deleting memory state for other projects sharing the agent directory.
+- Fixed `/usage` averaging distinct quota buckets that share a label and window.
+- Fixed web page `read` retrying with another user agent on 403/429.
+- Fixed `grep` silently trimming a file to its first matches without telling the agent.
+- Fixed isolated task capture failing when the worker leaves untracked baseline files untouched.
+- Fixed project-wide LSP rename corrupting files edited outside NgodeAI while open.
+- Fixed local memory stage-1 extraction sending prior assistant reasoning to Claude.
+- Fixed `rewind` reports being sent twice.
+- Browser relay opens fail immediately with Chrome's reason instead of timing out.
+- Fixed collab guests duplicating answer controls after the host reconnects.
+- Fixed `dd of=/dev/null` triggering the critical-command approval prompt.
+- Fixed Word/EPUB reads and web scrapers escaping underscores inside words.
+- Fixed model tagging with `^` while the agent works splitting the message.
+- Fixed subagent model resolution skipping an authenticated later entry.
+- Fixed background job widgets rejecting percentage progress.
+- Fixed `openai-models-list` discovery leaving models with advertised reasoning levels non-reasoning.
+- Fixed marketplace auto-update leaving cloned checkouts behind.
+- Fixed idle `sendMessage` clearing and replaying the transcript.
+- Fixed `app.target` rejecting CDP page ids.
+- Fixed `proc://<id>/kill` errors to name the `write` call.
+- Fixed `history://<id>` error for a worker without a transcript yet.
+- Fixed `eval` tool telling Python-only sessions to call `tool.<name>` without `await`.
+- Fixed `ngodeai auth-broker serve` token refreshes hanging past the deadline.
+- Fixed `read doc.pdf:page<N>.png` returning an empty grey frame.
+- Language servers now close files unused for 5 minutes.
+
 ## [1.0.10] - 2026-12-05
 
 ### Changed

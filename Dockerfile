@@ -22,7 +22,7 @@
 #     FROM ${NGODEAI_BASE} AS ngodeai-base
 ###############################################################################
 
-ARG BUN_VERSION=1.4.3
+ARG BUN_VERSION=1.4.4
 
 ############################
 # 1) natives-builder — Rust + Bun → ngode_natives.linux-<arch>.node (local cargo)

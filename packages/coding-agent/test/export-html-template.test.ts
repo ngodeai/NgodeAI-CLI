@@ -23,7 +23,6 @@ const bundleDistUrl = new URL("../scripts/bundle-dist.ts", import.meta.url).href
 const templateProbePath = path.resolve(import.meta.dir, "fixtures", "html-export-template-probe.ts");
 const heapProbePath = path.resolve(import.meta.dir, "fixtures", "html-export-static-import-heap-probe.ts");
 const packageDir = path.resolve(import.meta.dir, "..");
-const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"] as const;
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ngode-html-template-"));
 const unrelatedCwd = path.join(tempRoot, "unrelated-cwd");
 const bundleDir = path.join(tempRoot, "bundle");
@@ -183,26 +182,17 @@ describe("HTML export template", () => {
 		expect(buildExitCode, `${buildStdout}\n${buildStderr}`).toBe(0);
 		expect(await Bun.file(staleAssetPath).exists()).toBe(false);
 
-		const packDir = path.join(tempRoot, "production-package");
-		// `bun pm pack` resolves `catalog:` against the workspace root, and the
-		// standalone pack dir has none (bun >= 1.4.5 errors instead of skipping
-		// the check). Inline the root catalog so the packed manifest carries the
-		// same concrete versions the lockfile pins.
-		const rootManifest = await Bun.file(path.resolve(packageDir, "../../package.json")).json();
-		const catalog: Record<string, string> = rootManifest.workspaces.catalog;
-		const manifest = await Bun.file(path.join(packageDir, "package.json")).json();
-		for (const field of DEPENDENCY_FIELDS) {
-			const deps: Record<string, string> | undefined = manifest[field];
-			if (!deps) continue;
-			for (const [name, spec] of Object.entries(deps)) {
-				if (spec !== "catalog:") continue;
-				const resolved = catalog[name];
-				if (!resolved) throw new Error(`No workspace catalog entry for ${name}`);
-				deps[name] = resolved;
-			}
-		}
-		await Bun.write(path.join(packDir, "package.json"), JSON.stringify(manifest, null, 2));
-		await Bun.write(path.join(packDir, "bun.lock"), Bun.file(path.resolve(packageDir, "../../bun.lock")));
+		// `catalog:` versions resolve from the workspace root manifest, so pack inside a workspace that keeps the
+		// repo's catalog but declares only this package (Bun rejects declared workspaces that do not exist).
+		const packWorkspace = path.join(tempRoot, "production-workspace");
+		const repoRoot = path.resolve(packageDir, "../..");
+		const packageRel = path.relative(repoRoot, packageDir).split(path.sep).join("/");
+		const rootManifest = await Bun.file(path.join(repoRoot, "package.json")).json();
+		rootManifest.workspaces = { packages: [packageRel], catalog: rootManifest.workspaces.catalog };
+		await Bun.write(path.join(packWorkspace, "package.json"), JSON.stringify(rootManifest));
+		await Bun.write(path.join(packWorkspace, "bun.lock"), Bun.file(path.join(repoRoot, "bun.lock")));
+		const packDir = path.join(packWorkspace, packageRel);
+		await Bun.write(path.join(packDir, "package.json"), Bun.file(path.join(packageDir, "package.json")));
 		for (const entry of await fs.promises.readdir(productionBundleDir)) {
 			await Bun.write(path.join(packDir, "dist", entry), Bun.file(path.join(productionBundleDir, entry)));
 		}

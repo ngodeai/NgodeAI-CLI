@@ -67,7 +67,8 @@ class CopyablePromptInput implements Component, Focusable {
 		this.#input.handleInput(data);
 	}
 
-	/** Non-bracketed paste transport (Ctrl+V clipboard read). */
+	/** Enhanced-paste delivery targets the focused component's `pasteText`; without it the
+	 *  payload fell back to the detached main editor and never reached this field. */
 	pasteText(text: string): void {
 		this.#input.pasteText(text);
 	}

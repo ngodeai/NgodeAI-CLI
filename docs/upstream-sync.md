@@ -11,10 +11,10 @@ enforces it; see [Brand guard](#brand-guard).
 
 | | |
 | --- | --- |
-| Upstream commit | `0b5c27ab24719c86a5986b95ee55f4e75bc1aaa0` |
-| Upstream tag | `v18.12.6` + 170 commits (`git describe` → `v18.12.6-170-g0b5c27ab24`) |
-| Upstream date | 2026-10-22 |
-| NgodeAI release | `v1.0.9` (2026-11-18) |
+| Upstream commit | `011ab732fa2d8657203d17f6af80d57809eb24f4` |
+| Upstream tag | `v18.13.0` |
+| Upstream date | 2026-10-26 |
+| NgodeAI release | `v1.1.0` (2026-12-28) |
 
 This is a content fork, not a history fork: upstream commits are not in this repo's
 object database. Update the table above after every sync — it is the only record of
@@ -22,8 +22,7 @@ what the working tree was actually cut from.
 
 ## Current gap
 
-Upstream `v18.22.0` (2026-11-16) is **6,286 commits** ahead of the fork point and
-touches 5,669 files. Release ladder with per-step commit counts, measured from the
+Upstream `v18.22.0` (2026-11-16) is **5,853 commits** ahead of the fork point. Release ladder with per-step commit counts, measured from the
 fork point:
 
 | Target tag | Date | Commits since previous step | Cumulative |

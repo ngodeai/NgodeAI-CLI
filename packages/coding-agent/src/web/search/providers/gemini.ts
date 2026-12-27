@@ -19,7 +19,7 @@ import {
 } from "@ngodeai/ai";
 import { clampThinkingLevelForModel, resolveWireModelId } from "@ngodeai/catalog/model-thinking";
 import { parseCloudflareCredential } from "@ngodeai/catalog/wire/cloudflare";
-import { getAntigravityUserAgent, getGeminiCliHeaders } from "@ngodeai/catalog/wire/gemini-headers";
+import { getAntigravityHeaders, getGeminiCliHeaders } from "@ngodeai/catalog/wire/gemini-headers";
 import { type ConfiguredThinkingLevel, concreteThinkingLevel, toReasoningEffort } from "@ngodeai/tui/thinking";
 import { fetchWithRetry, USER_AGENT } from "@ngodeai/utils";
 
@@ -390,7 +390,9 @@ async function callGeminiSearch(
 	timeoutMs: number | undefined,
 ): Promise<GeminiSearchResult> {
 	const endpoint = baseUrl.replace(/\/+$/, "");
-	const headers = auth.isAntigravity ? { "User-Agent": getAntigravityUserAgent() } : getGeminiCliHeaders();
+	const headers = auth.isAntigravity
+		? getAntigravityHeaders()
+		: { Accept: "text/event-stream", ...getGeminiCliHeaders() };
 
 	const requestMetadata = auth.isAntigravity
 		? {
@@ -444,7 +446,6 @@ async function callGeminiSearch(
 			...configuredHeaders,
 			Authorization: `Bearer ${auth.accessToken}`,
 			"Content-Type": "application/json",
-			Accept: "text/event-stream",
 			...headers,
 		},
 		body: JSON.stringify(requestBody),

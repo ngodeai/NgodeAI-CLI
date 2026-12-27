@@ -12,7 +12,7 @@ import type { ImageContent, TextContent } from "@ngodeai/ai";
 import { getBundledModel } from "@ngodeai/catalog/models";
 import { ModelRegistry } from "@ngodeai/coding-agent/config/model-registry";
 import { Settings } from "@ngodeai/coding-agent/config/settings";
-import type { Skill } from "@ngodeai/coding-agent/extensibility/skills";
+import { buildSkillPromptMessage, type Skill } from "@ngodeai/coding-agent/extensibility/skills";
 import { EventController } from "@ngodeai/coding-agent/modes/controllers/event-controller";
 import { InputController } from "@ngodeai/coding-agent/modes/controllers/input-controller";
 import { getThemeByName, setThemeInstance } from "@ngodeai/tui/theme";
@@ -106,6 +106,7 @@ function createStubInputControllerContext(opts: {
 		editor,
 		ui: { requestRender },
 		skillCommands: opts.skillCommands,
+		fileSlashCommands: new Set<string>(),
 		session: {
 			isStreaming: opts.isStreaming,
 			isCompacting: opts.isCompacting ?? false,
@@ -113,6 +114,7 @@ function createStubInputControllerContext(opts: {
 			isEvalRunning: false,
 			extensionRunner: undefined,
 			prompt,
+			buildUserSkillPrompt: buildSkillPromptMessage,
 			promptCustomMessage,
 		},
 		get viewSession() {
@@ -445,6 +447,7 @@ describe("compaction skill re-invocation", () => {
 			recordLocalSubmission: vi.fn((_text: string, _imageCount: number) => vi.fn()),
 			withLocalSubmission: vi.fn(async (_text: string, fn: () => unknown) => Promise.resolve(fn())),
 			session: {
+				buildUserSkillPrompt: buildSkillPromptMessage,
 				promptCustomMessage,
 				prompt,
 				steer,
