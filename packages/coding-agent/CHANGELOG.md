@@ -32,7 +32,8 @@ All notable changes to NgodeAI CLI will be documented in this file.
 
 - Honored `display_name`, `context_window`, and `input_modalities` when a model list nests them under `metadata`.
 - Recovered spilled tool output in sessions without an artifacts directory from the in-memory copy.
-- Release binaries build on Bun 1.4.4 to address the eMudhra intermediate CA trust and Brotli decoder issues.
+- Release binaries build on Bun 1.4.4 to address the eMudhra intermediate CA trust and Brotli decoder issues, and CI pins Bun 1.4.4 via `packageManager`.
+- Fixed legacy extension shims self-resolving their canonical `@ngodeai/*` root imports on newer Bun versions, which left `streamSimple` and `ImageProtocol` unresolved.
 - Fixed `bash.gitGuard` treating a finished conflicted rebase as mid-conflict forever.
 - Fixed browser calls right after a click that navigates reaching the page being left.
 - Fixed LSP diagnostics not reflecting external edits to already-open dependencies.

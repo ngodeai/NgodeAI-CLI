@@ -2826,6 +2826,13 @@ function resolveLegacyPiSpecifier(args: { path: string; importer: string }): Leg
 	isResolvingLegacyPiSpecifier = true;
 	try {
 		const resolved = resolveRemappedLegacyPiSpecifier(remappedSpecifier, args);
+		// A compat shim importing its own canonical root (e.g. `legacy-pi-ai-shim.ts`
+		// importing `@ngodeai/ai`) must resolve to the real package, not back to
+		// itself. Bun 1.5+ runs this hook for the shim's own imports too, so a
+		// self-resolution would turn the shim into a cycle with no exports.
+		if (resolved && !resolved.namespace && resolved.path === args.importer) {
+			return undefined;
+		}
 		// A canonical specifier that remaps to itself and already resolves to the
 		// same host file from its importer (host code, e.g. `/login` requiring
 		// `@ngodeai/ai/index.js`) has nothing to rewrite: decline and let Bun
