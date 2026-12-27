@@ -1,8 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
 All notable changes to `@ngodeai/catalog` will be documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-27
 
 ### Breaking Changes
 

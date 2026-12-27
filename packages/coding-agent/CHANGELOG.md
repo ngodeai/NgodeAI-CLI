@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 All notable changes to NgodeAI CLI will be documented in this file.
 
 ### Added

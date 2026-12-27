@@ -2,11 +2,9 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 All notable changes to `@ngodeai/tui` will be documented in this file.
-
-### Fixed
-
-- **Ctrl+V paste was ignored on the first-run NgodeAI key screen and provider sign-in prompts.** The setup wizard and its prompt inputs now expose `pasteText`, so the host's clipboard paste transport lands in the focused field instead of being dropped.
 
 ### Breaking Changes
 
@@ -22,6 +20,7 @@ All notable changes to `@ngodeai/tui` will be documented in this file.
 
 ### Fixed
 
+- **Ctrl+V paste was ignored on the first-run NgodeAI key screen and provider sign-in prompts.** The setup wizard and its prompt inputs now expose `pasteText`, so the host's clipboard paste transport lands in the focused field instead of being dropped.
 - Fixed pasting an API key or redirect URL into the setup wizard's provider sign-in prompt silently doing nothing.
 - Fixed a table's last rows going blank in scrollback when a SIXEL chart was drawn while streaming.
 - Fixed Tern MCP tool cards showing only a clipped one-line summary of arguments; cards now include a folded `Args` section.
