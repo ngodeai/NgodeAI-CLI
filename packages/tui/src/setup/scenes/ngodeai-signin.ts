@@ -116,6 +116,13 @@ class NgodeaiSignInController implements SetupSceneController {
 		this.#host.requestRender();
 	}
 
+	/** Non-bracketed paste transport (Ctrl+V clipboard read): only the key field accepts it. */
+	pasteText(text: string): void {
+		if (this.#phase !== "key") return;
+		this.#input.pasteText(text);
+		this.#host.requestRender();
+	}
+
 	async #save(): Promise<void> {
 		const value = this.#input.getValue().trim();
 		if (value.length === 0) {

@@ -4,6 +4,10 @@
 
 All notable changes to `@ngodeai/tui` will be documented in this file.
 
+### Fixed
+
+- **Ctrl+V paste was ignored on the first-run NgodeAI key screen and provider sign-in prompts.** The setup wizard and its prompt inputs now expose `pasteText`, so the host's clipboard paste transport lands in the focused field instead of being dropped.
+
 ## [1.0.10] - 2026-12-05
 
 ### Fixed

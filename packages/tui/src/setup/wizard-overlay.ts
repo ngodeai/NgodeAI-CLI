@@ -151,6 +151,12 @@ export class SetupWizardComponent implements Component, OverlayFocusOwner {
 		this.#activeScene?.handleInput?.(data);
 	}
 
+	/** Non-bracketed paste transport (Ctrl+V clipboard read): hand the text to the active scene's field. */
+	pasteText(text: string): void {
+		const scene = this.#activeScene as (SetupSceneController & { pasteText?: (text: string) => void }) | undefined;
+		scene?.pasteText?.(text);
+	}
+
 	/**
 	 * Mouse handling for the fullscreen wizard (SGR tracking is on while the
 	 * overlay holds the alternate screen). The frame paints from screen row 0,

@@ -67,6 +67,11 @@ class CopyablePromptInput implements Component, Focusable {
 		this.#input.handleInput(data);
 	}
 
+	/** Non-bracketed paste transport (Ctrl+V clipboard read). */
+	pasteText(text: string): void {
+		this.#input.pasteText(text);
+	}
+
 	invalidate(): void {
 		this.#input.invalidate();
 	}
